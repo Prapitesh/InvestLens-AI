@@ -1,0 +1,109 @@
+# IntelliJ HTTP Client examples. Local demo credentials only; never enter real passwords here.
+@baseUrl = http://127.0.0.1:8080
+@username = demo_user
+@password = demo-only-password-123
+
+### Health (public)
+GET {{baseUrl}}/api/health
+
+### Products (public)
+GET {{baseUrl}}/api/products
+
+### Providers (public)
+GET {{baseUrl}}/api/providers?productId=rd
+
+### Register once (demo account)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{"username":"{{username}}","password":"{{password}}"}
+
+> {%
+    if (response.status === 201) client.global.set("investlens_token", response.body.token);
+%}
+
+### Login (run if already registered)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"username":"{{username}}","password":"{{password}}"}
+
+> {%
+    if (response.status === 200) client.global.set("investlens_token", response.body.token);
+%}
+
+### Current account
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{investlens_token}}
+
+### Budget
+POST {{baseUrl}}/api/budget
+Authorization: Bearer {{investlens_token}}
+Content-Type: application/json
+
+{"salary":50000,"expenses":25000,"emi":5000,"monthlyReserve":5000,"emergencySavings":90000,"desiredMonthlyInvestment":5000,"months":60,"riskTolerance":"LOW","needsEarlyWithdrawal":true}
+
+### Recommendations
+POST {{baseUrl}}/api/recommendations
+Authorization: Bearer {{investlens_token}}
+Content-Type: application/json
+
+{"salary":50000,"expenses":25000,"emi":5000,"monthlyReserve":5000,"emergencySavings":90000,"desiredMonthlyInvestment":5000,"months":60,"riskTolerance":"LOW","needsEarlyWithdrawal":true}
+
+### Stress
+POST {{baseUrl}}/api/stress
+Authorization: Bearer {{investlens_token}}
+Content-Type: application/json
+
+{"profile":{"salary":50000,"expenses":25000,"emi":5000,"monthlyReserve":5000,"emergencySavings":90000,"desiredMonthlyInvestment":5000,"months":60,"riskTolerance":"LOW","needsEarlyWithdrawal":true},"salaryReductionPercent":20,"emergencyExpense":1000}
+
+### Calculate returns
+POST {{baseUrl}}/api/calculate
+Authorization: Bearer {{investlens_token}}
+Content-Type: application/json
+
+{"amount":10000,"months":24,"annualRate":10,"lumpSum":true}
+
+### Monte Carlo
+POST {{baseUrl}}/api/simulations/monte-carlo
+Authorization: Bearer {{investlens_token}}
+Content-Type: application/json
+
+{"amount":5000,"months":60,"lumpSum":false,"expectedAnnualReturn":10,"annualVolatility":20,"annualInflation":6,"goalInTodaysMoney":300000,"seed":42}
+
+### Early withdrawal
+POST {{baseUrl}}/api/simulations/withdrawal
+Authorization: Bearer {{investlens_token}}
+Content-Type: application/json
+
+{"amount":10000,"plannedMonths":24,"withdrawalMonth":12,"annualRate":10,"withdrawalPenaltyPercent":2,"lumpSum":true}
+
+### Portfolio
+POST {{baseUrl}}/api/portfolio/allocate
+Authorization: Bearer {{investlens_token}}
+Content-Type: application/json
+
+{"profile":{"salary":50000,"expenses":25000,"emi":5000,"monthlyReserve":5000,"emergencySavings":90000,"desiredMonthlyInvestment":5000,"months":60,"riskTolerance":"LOW","needsEarlyWithdrawal":true}}
+
+### AI explanation
+POST {{baseUrl}}/api/ai/explain
+Authorization: Bearer {{investlens_token}}
+Content-Type: application/json
+
+{"profile":{"salary":50000,"expenses":25000,"emi":5000,"monthlyReserve":5000,"emergencySavings":90000,"desiredMonthlyInvestment":5000,"months":60,"riskTolerance":"LOW","needsEarlyWithdrawal":true},"question":"How does mutual fund risk differ from a bank recurring deposit?"}
+
+### PDF report
+POST {{baseUrl}}/api/reports/pdf
+Authorization: Bearer {{investlens_token}}
+Content-Type: application/json
+Accept: application/pdf
+
+{"salary":50000,"expenses":25000,"emi":5000,"monthlyReserve":5000,"emergencySavings":90000,"desiredMonthlyInvestment":5000,"months":60,"riskTolerance":"LOW","needsEarlyWithdrawal":true}
+
+### Logout (run last)
+POST {{baseUrl}}/api/auth/logout
+Authorization: Bearer {{investlens_token}}
+
+> {%
+    if (response.status === 204) client.global.clear("investlens_token");
+%}

@@ -1,56 +1,83 @@
 package com.investlens.controller;
 
-import com.investlens.dto.*;
+import com.investlens.dto.BudgetResult;
+import com.investlens.dto.CalculationRequest;
+import com.investlens.dto.FinancialProfile;
+import com.investlens.dto.InvestmentAnalysis;
+import com.investlens.dto.Projection;
+import com.investlens.dto.StressRequest;
+import com.investlens.dto.StressResult;
 import com.investlens.model.InvestmentProduct;
-import com.investlens.service.*;
+import com.investlens.service.BudgetService;
+import com.investlens.service.DatabaseHealthService;
+import com.investlens.service.InvestmentCalculator;
+import com.investlens.service.ProductCatalog;
+import com.investlens.service.RecommendationService;
+import com.investlens.service.StressService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
-import org.springframework.web.bind.annotation.*;
-import java.math.BigDecimal;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
-import java.util.Map;
+
 
 @RestController
 @RequestMapping("/api")
 public class InvestmentController {
-    private final BudgetService budgets;
-    private final ProductCatalog catalog;
-    private final RecommendationService recommendations;
-    private final StressService stress;
-    private final InvestmentCalculator calculator;
 
-    public InvestmentController(BudgetService budgets, ProductCatalog catalog,
-            RecommendationService recommendations, StressService stress, InvestmentCalculator calculator) {
-        this.budgets = budgets; this.catalog = catalog; this.recommendations = recommendations;
-        this.stress = stress; this.calculator = calculator;
+    private final BudgetService budgetService;
+    private final DatabaseHealthService databaseHealthService;
+    private final ProductCatalog productCatalog;
+    private final RecommendationService recommendationService;
+    private final StressService stressService;
+    private final InvestmentCalculator investmentCalculator;
+
+    public InvestmentController(BudgetService budgetService, ProductCatalog productCatalog,
+                                RecommendationService recommendationService, StressService stressService,
+                                InvestmentCalculator investmentCalculator, DatabaseHealthService databaseHealthService) {
+        this.budgetService = budgetService;
+        this.databaseHealthService = databaseHealthService;
+        this.productCatalog = productCatalog;
+        this.recommendationService = recommendationService;
+        this.stressService = stressService;
+        this.investmentCalculator = investmentCalculator;
     }
+
     @GetMapping("/health")
-    public Map<String, String> health() { return Map.of("status", "UP"); }
+    public ResponseEntity<DatabaseHealthService.HealthResult> health() {
+        DatabaseHealthService.HealthResult health = databaseHealthService.check();
+        return "UP".equals(health.status()) ? ResponseEntity.ok(health)
+                : ResponseEntity.status(503).body(health);
+    }
 
     @GetMapping("/products")
-    public List<InvestmentProduct> products() { return catalog.list(); }
+    public List<InvestmentProduct> products() {
+        return productCatalog.list();
+    }
 
     @PostMapping("/budget")
-    public BudgetResult budget(@Valid @RequestBody FinancialProfile profile) { return budgets.analyze(profile); }
+    public BudgetResult budget(@Valid @RequestBody FinancialProfile profile) {
+        return budgetService.analyze(profile);
+    }
 
     @PostMapping("/recommendations")
     public InvestmentAnalysis recommend(@Valid @RequestBody FinancialProfile profile) {
-        return recommendations.analyze(profile);
+        return recommendationService.analyze(profile);
     }
 
     @PostMapping("/stress")
-    public StressService.StressResult stress(@Valid @RequestBody StressRequest request) {
-        return stress.simulate(request);
+    public StressResult stress(@Valid @RequestBody StressRequest request) {
+        return stressService.simulate(request);
     }
-
-    public record CalculationRequest(@NotNull @DecimalMin("0") @DecimalMax("100000000") BigDecimal amount,
-          @Min(1) @Max(360) int months,
-          @NotNull @DecimalMin(value="-100", inclusive=false) @DecimalMax("100") BigDecimal annualRate,
-          boolean lumpSum) {}
 
     @PostMapping("/calculate")
     public Projection calculate(@Valid @RequestBody CalculationRequest request) {
-        return request.lumpSum() ? calculator.lumpSum(request.amount(), request.months(), request.annualRate())
-                : calculator.monthly(request.amount(), request.months(), request.annualRate());
+        return request.lumpSum()
+                ? investmentCalculator.lumpSum(request.amount(), request.months(), request.annualRate())
+                : investmentCalculator.monthly(request.amount(), request.months(), request.annualRate());
     }
 }

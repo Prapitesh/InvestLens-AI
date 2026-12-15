@@ -1,29 +1,37 @@
 package com.investlens.service;
 
-import com.investlens.dto.*;
+import com.investlens.dto.BudgetResult;
+import com.investlens.dto.FinancialProfile;
+import com.investlens.dto.StressRequest;
+import com.investlens.dto.StressResult;
 import org.springframework.stereotype.Service;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 @Service
 public class StressService {
-    private final BudgetService budgets;
-    public StressService(BudgetService budgets) { this.budgets = budgets; }
 
-    public record StressResult(BudgetResult baseline, BudgetResult stressed, BigDecimal adjustedSalary,
-                               BigDecimal investmentReduction, BigDecimal emergencyExpense) {}
+    private final BudgetService budgetService;
+
+    public StressService(BudgetService budgetService) {
+        this.budgetService = budgetService;
+    }
 
     public StressResult simulate(StressRequest request) {
-        FinancialProfile p = request.profile();
-        BigDecimal adjusted = p.salary().multiply(BigDecimal.ONE.subtract(
-                request.salaryReductionPercent().movePointLeft(2))).setScale(2, RoundingMode.HALF_UP);
-        FinancialProfile changed = new FinancialProfile(adjusted, p.expenses().add(request.emergencyExpense()),
-                p.emi(), p.monthlyReserve(), p.emergencySavings(), p.desiredMonthlyInvestment(),
-                p.months(), p.riskTolerance(), p.needsEarlyWithdrawal());
-        BudgetResult before = budgets.analyze(p);
-        BudgetResult after = budgets.analyze(changed);
-        return new StressResult(before, after, adjusted,
-                before.affordableInvestment().subtract(after.affordableInvestment()).max(BigDecimal.ZERO),
-                request.emergencyExpense());
+        FinancialProfile profile = request.profile();
+        BigDecimal adjustedSalary = profile.salary()
+                .multiply(BigDecimal.ONE.subtract(request.salaryReductionPercent().movePointLeft(2)))
+                .setScale(2, RoundingMode.HALF_UP);
+        FinancialProfile stressedProfile = new FinancialProfile(
+                adjustedSalary, profile.expenses(), profile.emi(), profile.monthlyReserve(),
+                profile.emergencySavings(), profile.desiredMonthlyInvestment(), profile.months(),
+                profile.riskTolerance(), profile.needsEarlyWithdrawal());
+        BudgetResult baseline = budgetService.analyze(profile);
+        BudgetResult stressed = budgetService.analyze(stressedProfile, request.emergencyExpense());
+        BigDecimal investmentReduction = baseline.affordableInvestment()
+                .subtract(stressed.affordableInvestment()).max(BigDecimal.ZERO);
+
+        return new StressResult(baseline, stressed, adjustedSalary, investmentReduction, request.emergencyExpense());
     }
 }

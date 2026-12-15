@@ -89,6 +89,28 @@ class AiAndReportControllerTest {
     }
 
     @Test
+    void truncatedAnswerKeepsOnlyCompleteSentences() throws Exception {
+        when(chatModel.call(any(Prompt.class))).thenReturn(new ChatResponse(
+                List.of(new Generation(new AssistantMessage("Mutual funds carry market risk. Bank deposits")))));
+        mvc.perform(post("/api/ai/explain").contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(question("Compare SIP and RD"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.generatedByAi").value(true))
+                .andExpect(jsonPath("$.answer").value("Mutual funds carry market risk."));
+    }
+
+    @Test
+    void incompleteAnswerUsesGroundedFallback() throws Exception {
+        when(chatModel.call(any(Prompt.class))).thenReturn(new ChatResponse(
+                List.of(new Generation(new AssistantMessage("An incomplete sentence")))));
+        mvc.perform(post("/api/ai/explain").contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(question("What is SIP?"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.generatedByAi").value(false))
+                .andExpect(jsonPath("$.answer", containsString("INR 5000")));
+    }
+
+    @Test
     void blankQuestionRejected() throws Exception {
         mvc.perform(post("/api/ai/explain").contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(question(" "))))

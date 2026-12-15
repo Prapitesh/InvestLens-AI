@@ -51,7 +51,7 @@ Withdrawal example:
 ```
 
 ## Testing
-`mvn test` runs controller integration tests with MockMvc and actual H2/JPA services, financial-engine unit tests, simulation tests, mocked AI response/fallback tests, and PDF generation/content tests. Real model and PostgreSQL checks are separate.
+`mvn test` runs controller integration tests with MockMvc and actual H2/JPA services, financial-engine unit tests, simulation tests, mocked AI response/fallback tests, and PDF generation/content tests. The opt-in LiveBackendTest starts a real HTTP server, calls all 16 endpoints with PostgreSQL and Ollama, verifies PDF contents and removes its synthetic account. With the local database and Ollama running, set INVESTLENS_VERIFY_POSTGRES=true and INVESTLENS_VERIFY_LIVE=true in the terminal environment, then run mvn clean verify. The normal build skips the three opt-in database and live tests.
 
 ## Assumptions and limitations
 - Rates, product constraints and platform examples are illustrative, not verified live offers. Actual mutual fund risk depends on the scheme.

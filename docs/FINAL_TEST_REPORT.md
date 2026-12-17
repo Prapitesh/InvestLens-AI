@@ -1,0 +1,76 @@
+# InvestLens AI — Final verification report
+
+**Verification date:** 17 December 2026 (IST)
+**Target:** Local STEM for Tomorrow hackathon demonstration; not a production financial service.
+
+## Current release verification (without a language model)
+
+- 17 December 2026: 100 Maven tests passed, zero failures, errors or skipped tests, including live PostgreSQL integration.
+- Executable backend rebuilt successfully; JAR inspection confirms no Spring AI or Ollama libraries.
+- Live backend health returned UP and PostgreSQL.
+- All 5 Playwright tests passed in 25.4 seconds against the rebuilt application on the normal local ports.
+- Vite production build succeeded. The saved Playwright run status is passed with no failed tests.
+- The cited evidence assistant and deterministic explanation endpoint remain functional. The optional generated commentary, model configuration and model dependencies were removed. The Postman collection was updated to expect deterministic output; its full final-build run is not verified.
+- The repository retains its original name for compatibility. Describe the submission as a mathematical simulation and rule-based evidence application rather than an LLM-powered product.
+## Previous release checks (before removal of the optional language model)
+
+| Check | Result |
+|---|---|
+| Maven test suite, with INVESTLENS_VERIFY_LIVE and INVESTLENS_VERIFY_POSTGRES enabled | 100 passed, 0 failures, 0 errors, 0 skipped |
+| Live backend integration | 1 passed, including actual PostgreSQL, HTTP authentication, PDF and Ollama generation |
+| Live PostgreSQL repository tests | 2 passed; test transaction rolled back |
+| Cash allocation regression | 2 passed |
+| Spring Boot executable JAR | Packaging succeeded after releasing the running JAR's Windows file lock |
+| Playwright against updated backend on 8080 and frontend on 5174 | 5 passed, 0 failed, 48.7 seconds |
+| Vite production build | Succeeded |
+| Earlier Postman baseline | 39 requests, 69 assertions, zero failures; fresh final-build rerun not verified |
+| Source link reachability | Five curated SEBI Investor/DICGC pages opened on 17 December 2026 |
+
+## Browser coverage
+
+The browser tests exercise account error handling, demo login, four presets, custom inputs, all six scenarios, four benchmark strategies, seven sensitivity rows, evidence topics, deterministic explanations, PDF download, share consent, clipboard, independent demo sessions and share revocation, historical risk and responsive layouts at 320, 390, 768, 1024 and 1440 pixels. The human-style journey checks displayed values against API results and selected independent arithmetic checks. The historical series is explicitly synthetic and unverified. Screenshots are included in the local Playwright HTML report.
+
+## Defects corrected
+
+- Explicit Playwright frontend URL; independent demo sessions and share ownership; narrow-screen layout overflow.
+- Proposed allocation weights now include the unallocated cash share in the fixed-weight blended return model, rather than scaling invested weights to 100%. Cash is modeled at zero return. The model is not a trade execution engine.
+- First-job demo resets duration, expense and inflation as well as the profile, without unnecessarily changing an existing authenticated session.
+- A created share remains revocable after profile changes or a new analysis. Creating a second link is disabled until revocation. Sign-out warns when a link remains active. Clipboard success/failure feedback is displayed.
+
+## Reproduce locally
+
+Start PostgreSQL. No language model is required. Configure the ignored backend/.env with the local database password according to README. Use JDK 21.
+
+From backend, with the running executable JAR stopped if packaging is required:
+
+```powershell
+$env:INVESTLENS_VERIFY_LIVE='true'
+$env:INVESTLENS_VERIFY_POSTGRES='true'
+mvn test
+mvn -DskipTests package
+java -jar target/investlens-backend-0.1.0-SNAPSHOT.jar
+```
+
+From frontend in a separate terminal:
+
+```powershell
+npm ci
+npx playwright install chromium
+npm run dev -- --port 5174
+```
+
+From another frontend terminal:
+
+```powershell
+npx playwright test --config playwright.config.js
+npm run build
+npx playwright show-report
+```
+
+Do not publish the local test reports or credentials. Use the tracked collection in backend/postman for repeatable API checks.
+
+## Limitations and responsible use
+
+This is a localhost educational prototype. All product returns, volatility and shock assumptions are illustrative, not real-time offers or calibrated forecasts. The historical tool evaluates user-supplied returns and rolling VaR coverage, not a verified allocation-strategy backtest. The evidence assistant retrieves curated summaries, not vector-based RAG. No generative model is used in the current release. Financial estimates exclude real fees, taxes, execution constraints and many market dynamics. The fixed-weight stress model does not enforce minimum trade sizes during reduced-income months. Authentication tokens are in-memory and local HTTP is not suitable for a public deployment. A full security penetration test, accessibility audit, cross-browser suite, production hosting and independent model validation were not completed.
+
+The final Maven tests passed before packaging; the first packaging attempt failed due to the running JAR file lock, and a separate packaging run succeeded after stopping that instance. All final browser checks were executed against the rebuilt application. A fresh final-build Newman run could not be completed due to a tool restriction. This report is not a guarantee of bug-free operation.

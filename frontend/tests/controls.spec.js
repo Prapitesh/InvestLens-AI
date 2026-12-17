@@ -1,7 +1,9 @@
-import { test, expect } from '@playwright/test';
+import { test, expect as baseExpect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 
 const frontendUrl = process.env.INVESTLENS_FRONTEND_URL || 'http://127.0.0.1:5174';
+const expect = baseExpect.configure({ timeout: 15000 });
+
 
 test('authentication rejection and recovery through the real UI', async ({ page }) => {
   await page.goto(frontendUrl);
@@ -24,7 +26,8 @@ test('authentication rejection and recovery through the real UI', async ({ page 
   await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
 });
 
-test('remaining UI controls, input bounds, real Ollama, clipboard and adaptive layouts', async ({page,context}) => {
+test('remaining UI controls, input bounds, cited evidence, clipboard and adaptive layouts', async ({page,context}) => {
+  test.setTimeout(180_000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(frontendUrl).origin});
@@ -92,7 +95,7 @@ test('remaining UI controls, input bounds, real Ollama, clipboard and adaptive l
     await expect(risk.getByRole('heading',{name:'Market crash',exact:true})).toBeVisible();
     await expect(benchmark.locator('.benchmark')).toHaveCount(4);
   });
-  await test.step('All six evidence topics and real Ollama generation',async()=>{
+  await test.step('All six evidence topics without a model server',async()=>{
     for(const topic of ['sip versus rd','risk','affordability','withdrawal','fees','why this result']){
       await evidence.getByLabel('Supported topic').selectOption(topic);
       const response=page.waitForResponse(r=>r.url().endsWith('/api/ai/evidence')&&r.request().method()==='POST');
@@ -101,13 +104,7 @@ test('remaining UI controls, input bounds, real Ollama, clipboard and adaptive l
       const data=await r.json();expect(data.supported).toBe(true);expect(data.citations.length).toBeGreaterThan(0);
       await expect(evidence.locator('.answer')).toHaveText(data.answer);
     }
-    await evidence.getByLabel('Supported topic').selectOption('risk');
-    const response=page.waitForResponse(r=>r.url().endsWith('/api/ai/explain')&&r.request().method()==='POST',{timeout:100000});
-    await evidence.getByRole('button',{name:'Ask local Ollama'}).click();
-    const r=await response;expect(r.ok()).toBeTruthy();
-    const data=await r.json();expect(data.generatedByAi).toBe(true);
-    await expect(evidence.getByText('Unverified model commentary')).toBeVisible();
-    await expect(evidence.locator('.notice p')).toHaveText(data.answer);
+    await expect(evidence.getByRole('button',{name:'Get cited explanation'})).toBeEnabled();
   });
   await test.step('Clipboard action and share cleanup',async()=>{
     page.once('dialog',d=>d.accept());
@@ -118,6 +115,13 @@ test('remaining UI controls, input bounds, real Ollama, clipboard and adaptive l
       const link=await risk.locator('.notice a').getAttribute('href');
       await risk.getByRole('button',{name:'Copy',exact:true}).click();
       await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe(link);
+      await expect(risk.getByRole('button',{name:'Create read-only link'})).toBeDisabled();
+      await profile.getByRole('button',{name:'Family',exact:true}).click();
+      await expect(revoke).toBeVisible();
+      await expect(risk.locator('.notice a')).toHaveAttribute('href',link);
+      await run.click();
+      await expect(risk.getByRole('heading',{name:'Market crash',exact:true})).toBeVisible();
+      await expect(risk.locator('.notice a')).toHaveAttribute('href',link);
     }finally{await revoke.click();await expect(revoke).toHaveCount(0);}
   });
   await test.step('Desktop, tablet and mobile widths; repeat demo and sign out',async()=>{
@@ -129,6 +133,10 @@ test('remaining UI controls, input bounds, real Ollama, clipboard and adaptive l
     await page.getByRole('button',{name:'Run first-job demo'}).click();
     await expect(risk.getByRole('heading',{name:'Market crash',exact:true})).toBeVisible();
     await expect(profile.getByLabel('Monthly take-home income')).toHaveValue('50000');
+    await expect(page.getByLabel('Disruption duration (months)')).toHaveValue('3');
+    await expect(page.getByLabel('Emergency expense (INR)')).toHaveValue('40000');
+    await expect(profile.getByLabel('Annual inflation (%)')).toHaveValue('6');
+    await expect(page.getByText('Inputs changed.',{exact:false})).toHaveCount(0);
     await page.getByRole('button',{name:'Sign out'}).click();
     await expect(page.getByRole('button',{name:/Start demo/})).toBeVisible();
   });

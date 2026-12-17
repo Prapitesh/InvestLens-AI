@@ -119,6 +119,10 @@ public class RiskScenarioService {
         Arrays.sort(outcomes);
         Map<String, Object> assumptions = new LinkedHashMap<>();
         assumptions.put("weightsPercent", weights);
+        BigDecimal investedWeight = weights.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        assumptions.put("unallocatedCashWeightPercent", BigDecimal.valueOf(100).subtract(investedWeight));
+        assumptions.put("allocationModel", "Fixed-weight blended return proxy including zero-return cash; not an execution plan. "
+                + "Reduced contributions may fall below product minimums; verify actual terms before investing.");
         assumptions.put("allocationBasis", weights.isEmpty() ? "Unallocated cash; no eligible allocation" : "User weights or modeled proposed allocation");
         assumptions.put("annualReturnPercent", round(annualReturn * 100));
         assumptions.put("annualVolatilityPercent", round(volatility * 100));
@@ -156,16 +160,14 @@ public class RiskScenarioService {
             return Map.of();
         }
         Map<String, BigDecimal> result = new LinkedHashMap<>();
-        BigDecimal total = allocation.monthlyInvestment();
-        BigDecimal assigned = BigDecimal.ZERO;
-        for (int index = 0; index < allocation.allocations().size(); index++) {
-            var item = allocation.allocations().get(index);
-            BigDecimal weight = index == allocation.allocations().size() - 1
-                    ? BigDecimal.valueOf(100).subtract(assigned)
-                    : item.monthlyAmount().multiply(BigDecimal.valueOf(100))
-                    .divide(total, 4, java.math.RoundingMode.DOWN);
+        BigDecimal total = allocation.monthlyInvestment().add(allocation.unallocatedMonthly());
+        if (total.signum() <= 0) {
+            return Map.of();
+        }
+        for (var item : allocation.allocations()) {
+            BigDecimal weight = item.monthlyAmount().multiply(BigDecimal.valueOf(100))
+                    .divide(total, 8, java.math.RoundingMode.DOWN);
             result.put(item.productId(), weight);
-            assigned = assigned.add(weight);
         }
         return result;
     }

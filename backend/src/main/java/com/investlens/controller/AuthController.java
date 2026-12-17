@@ -3,6 +3,7 @@ package com.investlens.controller;
 import com.investlens.dto.AuthRequest;
 import com.investlens.dto.AuthResponse;
 import com.investlens.service.AuthService;
+import com.investlens.service.DemoService;
 import com.investlens.service.TokenService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
@@ -43,7 +44,7 @@ public class AuthController {
 
     @GetMapping("/me")
     public Map<String, String> me(Principal principal) {
-        return Map.of("username", principal.getName());
+        return Map.of("username", DemoService.displayUsername(principal.getName()));
     }
 
     @PostMapping("/logout")

@@ -45,7 +45,7 @@ class LiveBackendTest {
     private UserAccountRepository accounts;
 
     @Test
-    void completeHttpWorkflowUsesPostgresAndLocalAi() throws Exception {
+    void completeHttpWorkflowUsesPostgresAndDeterministicExplanation() throws Exception {
         String username = "e2e_" + UUID.randomUUID().toString().replace("-", "");
         String credentials = mapper.writeValueAsString(Map.of(
                 "username", username, "password", UUID.randomUUID().toString()));
@@ -102,13 +102,13 @@ class LiveBackendTest {
             JsonNode ai = post("/api/ai/explain", "{\"profile\":" + PROFILE
                     + ",\"question\":\"How does a mutual fund SIP differ from a bank recurring deposit?\"}",
                     token, 200);
-            assertTrue(ai.path("generatedByAi").asBoolean(), "Local Ollama must generate a live response");
+            assertFalse(ai.path("generatedByAi").asBoolean());
             assertFalse(ai.path("answer").asText().isBlank());
             assertTrue(ai.path("answer").asText().matches("(?s).*[.!?]$"));
             assertTrue(ai.path("sources").size() > 0);
             assertEquals(5000, ai.path("analysis").path("budget").path("affordableInvestment").asInt());
             assertFalse(ai.path("groundedSummary").asText().isBlank());
-            System.out.println("Synthetic-profile live AI explanation: " + ai.path("answer").asText());
+            System.out.println("Synthetic-profile deterministic explanation: " + ai.path("answer").asText());
 
             ResponseEntity<String> logout = http.exchange("/api/auth/logout", HttpMethod.POST,
                     new HttpEntity<>(headers(token)), String.class);

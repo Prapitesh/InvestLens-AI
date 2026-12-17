@@ -7,25 +7,16 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.ai.chat.messages.AssistantMessage;
-import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.model.Generation;
-import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -49,9 +40,6 @@ class AiAndReportControllerTest {
     @Autowired
     private ObjectMapper mapper;
 
-    @MockitoBean
-    private ChatModel chatModel;
-
     private ObjectNode profile() {
         return mapper.createObjectNode()
                 .put("salary", 50000).put("expenses", 25000).put("emi", 5000)
@@ -67,47 +55,43 @@ class AiAndReportControllerTest {
     }
 
     @Test
-    void aiResponseIncludesRetrievedSourcesAndComputedData() throws Exception {
-        when(chatModel.call(any(Prompt.class))).thenReturn(new ChatResponse(
-                List.of(new Generation(new AssistantMessage("Consider risk and affordability.")))));
+    void explanationIncludesRetrievedSourcesAndComputedData() throws Exception {
         mvc.perform(post("/api/ai/explain").contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(question("What is SIP and mutual fund risk?"))))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.generatedByAi").value(true))
-                .andExpect(jsonPath("$.answer").value("Consider risk and affordability."))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.generatedByAi").value(false))
+                .andExpect(jsonPath("$.answer", containsString("INR 5000")))
                 .andExpect(jsonPath("$.sources[0].url").exists())
                 .andExpect(jsonPath("$.analysis.budget.affordableInvestment").value(5000));
     }
 
     @Test
-    void localModelFailureReturnsLabeledDeterministicFallback() throws Exception {
-        when(chatModel.call(any(Prompt.class))).thenThrow(new IllegalStateException("Offline test"));
+    void depositExplanationIncludesRelevantReference() throws Exception {
         mvc.perform(post("/api/ai/explain").contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(question("Are bank deposits safe?"))))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.generatedByAi").value(false))
-                .andExpect(jsonPath("$.answer", containsString("INR 5000")))
-                .andExpect(jsonPath("$.sources[0].url").value("https://www.dicgc.org.in/FAQs"));
+                .andExpect(jsonPath("$.sources[0].url").value("https://www.dicgc.org.in/FAQs"))
+                .andExpect(jsonPath("$.notice", containsString("Deterministic")));
     }
 
     @Test
-    void truncatedAnswerKeepsOnlyCompleteSentences() throws Exception {
-        when(chatModel.call(any(Prompt.class))).thenReturn(new ChatResponse(
-                List.of(new Generation(new AssistantMessage("Mutual funds carry market risk. Bank deposits")))));
-        mvc.perform(post("/api/ai/explain").contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(question("Compare SIP and RD"))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.generatedByAi").value(true))
-                .andExpect(jsonPath("$.answer").value("Mutual funds carry market risk."));
+    void sameInputsProduceIdenticalExplanation() throws Exception {
+        String request = mapper.writeValueAsString(question("Compare SIP and RD"));
+        String first = mvc.perform(post("/api/ai/explain").contentType(MediaType.APPLICATION_JSON)
+                        .content(request)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String second = mvc.perform(post("/api/ai/explain").contentType(MediaType.APPLICATION_JSON)
+                        .content(request)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertEquals(mapper.readTree(first), mapper.readTree(second));
     }
 
     @Test
-    void incompleteAnswerUsesGroundedFallback() throws Exception {
-        when(chatModel.call(any(Prompt.class))).thenReturn(new ChatResponse(
-                List.of(new Generation(new AssistantMessage("An incomplete sentence")))));
+    void explanationHandlesNoAffordableContribution() throws Exception {
+        ObjectNode request = question("What is SIP?");
+        request.set("profile", profile().put("salary", 0));
         mvc.perform(post("/api/ai/explain").contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(question("What is SIP?"))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.generatedByAi").value(false))
-                .andExpect(jsonPath("$.answer", containsString("INR 5000")));
+                        .content(mapper.writeValueAsString(request)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.generatedByAi").value(false))
+                .andExpect(jsonPath("$.analysis.budget.affordableInvestment").value(0))
+                .andExpect(jsonPath("$.answer", containsString("No catalog product")));
     }
 
     @Test

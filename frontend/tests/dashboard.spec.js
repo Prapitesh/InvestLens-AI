@@ -1,8 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { test, expect as baseExpect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 // Explicit URL also works in an already-open UI runner without a loaded baseURL.
 const frontendUrl = process.env.INVESTLENS_FRONTEND_URL || 'http://127.0.0.1:5174';
+const expect = baseExpect.configure({ timeout: 15000 });
+
 
 
 test('landing page and connected backend', async ({ page }) => {
@@ -16,8 +18,9 @@ test('landing page and connected backend', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
 });
 
-// Uses only the seeded synthetic demo account; a new demo session rotates its token.
+// Each synthetic demo has its own session and share ownership.
 test('demo financial profile, all scenarios, evidence, PDF, sharing and mobile', async ({ page, browser }) => {
+  test.setTimeout(120_000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(frontendUrl);

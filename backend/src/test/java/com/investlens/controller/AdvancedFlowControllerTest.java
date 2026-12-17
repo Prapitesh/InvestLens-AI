@@ -62,6 +62,33 @@ class AdvancedFlowControllerTest {
     }
 
     @Test
+    void concurrentDemoSessionsAreIndependentAndCannotRevokeEachOthersShares() throws Exception {
+        String first = demoToken();
+        String second = demoToken();
+        mvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, first))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.username").value("demo_investlens"));
+        mvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, second))
+                .andExpect(status().isOk());
+        String response = mvc.perform(post("/api/share").header(HttpHeaders.AUTHORIZATION, first)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"scenario\":" + SCENARIO + ",\"consent\":true}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String id = mapper.readTree(response).get("id").asText();
+        mvc.perform(post("/api/share/" + id + "/revoke").header(HttpHeaders.AUTHORIZATION, second))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/api/auth/logout").header(HttpHeaders.AUTHORIZATION, second))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, second))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, first))
+                .andExpect(status().isOk());
+        mvc.perform(post("/api/share/" + id + "/revoke").header(HttpHeaders.AUTHORIZATION, first))
+                .andExpect(status().isNoContent());
+        mvc.perform(post("/api/auth/logout").header(HttpHeaders.AUTHORIZATION, first))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
     void evidenceHasCitationsAndRejectsUnsupportedQueries() throws Exception {
         String token = demoToken();
         mvc.perform(post("/api/ai/evidence").header(HttpHeaders.AUTHORIZATION, token)

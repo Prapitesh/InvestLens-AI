@@ -1,6 +1,6 @@
 # InvestLens AI
 
-Educational financial digital twin and investment scenario comparison prototype. Java 21, Spring Boot, Spring Data JPA, H2/PostgreSQL, Spring AI/Ollama and PDFBox.
+Educational financial digital twin and investment scenario comparison prototype. Java 21, Spring Boot, Spring Data JPA, H2/PostgreSQL, PDFBox and a curated rule-based explanation engine.
 
 ## Run locally
 Open `backend/pom.xml` as a Maven project in IntelliJ, select JDK 21 and run `InvestLensApplication.main()`. Alternatively:
@@ -18,8 +18,8 @@ H2 is a test-only dependency. Automated controller tests explicitly override the
 
 The optional `backend/requests.http` file contains manual IntelliJ HTTP Client requests for every API. It is not required by the running application; the automated tests are in `src/test/java`.
 
-## Local AI
-Start Ollama, install the model `llama3.2:3b` if it is missing, and call the explanation endpoint. Spring AI sends the computed results and a small set of relevant educational reference summaries to the local model. Reference retrieval is keyword-based, not vector search. If AI is unavailable, the response contains an explicitly labeled deterministic fallback. The Java calculation response is separate from the AI explanation.
+## Evidence and explanations
+The application uses deterministic Java calculations and keyword-based retrieval of curated educational sources. No LLM, model server, API key or paid AI service is required. The legacy /api/ai/explain endpoint is retained for compatibility and always returns generatedByAi=false; /api/ai/evidence provides the supported cited topics.
 
 ## Endpoints
 | Method | Path | Request |
@@ -51,15 +51,15 @@ Withdrawal example:
 ```
 
 ## Testing
-`mvn test` runs controller integration tests with MockMvc and actual H2/JPA services, financial-engine unit tests, simulation tests, mocked AI response/fallback tests, and PDF generation/content tests. The opt-in LiveBackendTest starts a real HTTP server, calls all 16 endpoints with PostgreSQL and Ollama, verifies PDF contents and removes its synthetic account. With the local database and Ollama running, set INVESTLENS_VERIFY_POSTGRES=true and INVESTLENS_VERIFY_LIVE=true in the terminal environment, then run mvn clean verify. The normal build skips the three opt-in database and live tests.
+`mvn test` runs controller integration tests with MockMvc and actual H2/JPA services, financial-engine unit tests, simulation tests, deterministic explanation tests, and PDF generation/content tests. The opt-in LiveBackendTest starts a real HTTP server, calls all 16 endpoints with PostgreSQL, verifies PDF contents and removes its synthetic account. With the local database running, set INVESTLENS_VERIFY_POSTGRES=true and INVESTLENS_VERIFY_LIVE=true in the terminal environment, then run mvn clean verify. The normal build skips the three opt-in database and live tests.
 
 ## Assumptions and limitations
 - Rates, product constraints and platform examples are illustrative, not verified live offers. Actual mutual fund risk depends on the scheme.
 - Lump-sum and recurring projections use effective annual scenario rates; actual bank FD/RD compounding rules can differ.
 - Monte Carlo uses 2,000 seeded paths under an illustrative lognormal monthly-return model, not calibrated forecasts. The real median is discounted for assumed inflation.
 - The withdrawal charge is hypothetical and applied to accumulated value, not a specific provider's terms.
-- AI may make mistakes; it cannot execute trades and does not guarantee returns.
-- The application is a local educational prototype, not a production financial service. Verified scheme-specific terms and live rates, production security, and frontend integration are not complete.
+- Curated explanations are educational; they cannot execute trades or guarantee returns.
+- The application is a local educational prototype, not a production financial service. Verified scheme-specific terms and live rates, production security and independent model validation are not complete.
 
 ## Authentication and portfolio APIs
 
@@ -107,7 +107,7 @@ Risk scenarios include BASELINE, MARKET_CRASH, RECESSION, JOB_LOSS, SALARY_REDUC
 
 Historical risk accepts ordered daily return percentages plus source name, HTTPS URL and date range. For reproducible real data use the official NSE Indices historical download (https://www.niftyindices.com/reports/historical-data), calculate consecutive close-to-close percentage returns, and enter the series in date order. It is not bundled or independently verified. The rolling VaR coverage check uses preceding 20 observations and does not backtest an allocation strategy. A synthetic test series must not be presented as historical evidence.
 
-The evidence endpoint restricts the supported topics to risk, affordability, why this result, SIP versus RD, withdrawal and fees. It returns extractive summaries with citations, and rejects other topics. Source pages were checked on 2026-12-17; dates do not guarantee future freshness. The separate generative endpoint remains advisory and can be inaccurate. Financial calculations are always performed by typed Java services.
+The evidence endpoint restricts the supported topics to risk, affordability, why this result, SIP versus RD, withdrawal and fees. It returns extractive summaries with citations, and rejects other topics. Source pages were checked on 2026-12-17; dates do not guarantee future freshness. The legacy explanation endpoint also returns deterministic summaries. Financial calculations are always performed by typed Java services.
 
 Demo account demo_investlens is reserved and seeded with a random BCrypt password, never printed or committed. The local one-click demo flow uses synthetic profile presets and does not store profiles. Sharing saves only summary values and an owner identifier, not raw salary, expenses or credentials, in shared_results. Links are read-only, expire after 24 hours, and can be revoked by their creator. They work on this local deployment only; do not expose the loopback demo API publicly. Financial results may still be sensitive; explicit consent is required.
 
@@ -129,7 +129,7 @@ Dashboard screenshot: [docs/dashboard-demo.png](docs/dashboard-demo.png). From f
 - 0:00–0:30: click Start demo to load the synthetic first-job profile, crash simulation and benchmark results.
 - 0:30–1:15: review the crash drawdown, P10/P50/P90 outcomes and assumptions. Switch to Job loss, run analysis, and compare emergency cash and portfolio values.
 - 1:15–2:00: compare recommended, equal-weight, current and low-risk contribution strategies and sensitivity rows.
-- 2:00–2:30: review cited evidence, why this result and invalidators; optionally ask local Ollama.
+- 2:00–2:30: review cited evidence, why this result and invalidators.
 - 2:30–3:00: export the risk PDF and create a consent-based read-only local link; revoke the link after the demo.
 
 Use the historical risk workspace for imported data. No verified historical dataset or allocation-strategy backtest is bundled. The rolling VaR diagnostic is available for user-supplied daily returns.
@@ -141,8 +141,8 @@ Develop on stage. The repository owner reviews changes before merging into prote
 AI-assisted coding used in development. Educational references: SEBI Investor (https://investor.sebi.gov.in/) and DICGC (https://www.dicgc.org.in/FAQs). See KnowledgeService for the specific retrieved links. Verify and disclose all tools and contributions in the hackathon submission.
 ## Postman API regression
 
-Import `backend/postman/InvestLens.postman_collection.json` into Postman and run the collection in order against the running local Spring Boot server on port 8080. It exercises all 26 distinct REST endpoints through 39 requests and 69 assertions, including all six risk scenarios, authorization failures, validation, PDF downloads, citations, and actual Ollama output. Historical return inputs are synthetic QA data, not historical evidence. The collection contains no real credentials. It generates a disposable `qa_` account and uses collection variables for transient tokens. A manual run creates a test account; delete only that specific generated account after the run. The demo endpoint rotates the local demo token, so avoid running this suite during another active demo session. Run with Newman from the repository root using `npx --yes newman@6.2.1 run backend/postman/InvestLens.postman_collection.json --timeout-request 120000`. The local database and Ollama must be running.
+Import `backend/postman/InvestLens.postman_collection.json` into Postman and run the collection in order against the running local Spring Boot server on port 8080. It exercises all 26 distinct REST endpoints through 39 requests and 69 assertions, including all six risk scenarios, authorization failures, validation, PDF downloads, citations, and deterministic explanations. Historical return inputs are synthetic QA data, not historical evidence. The collection contains no real credentials. It generates a disposable `qa_` account and uses collection variables for transient tokens. A manual run creates a test account; delete only that specific generated account after the run. Demo sessions are independent; use a synthetic profile and revoke links before ending the session. Run with Newman from the repository root using `npx --yes newman@6.2.1 run backend/postman/InvestLens.postman_collection.json --timeout-request 120000`. The local database must be running.
 
 ## Playwright frontend regression
 
-From `frontend`, run `npm ci`, `npx playwright install chromium`, then `npx playwright test`. Start the backend and local frontend first. The default test URL is `http://127.0.0.1:5174`; set `INVESTLENS_FRONTEND_URL` to the active loopback frontend URL if needed. Use `npx playwright test --ui` for the visual runner or `npx playwright show-report` for the HTML report. The suite uses the synthetic demo account and rotates its token; do not run during another active demo session. The tests cover landing and authentication form switching, all four presets, custom profile, allocation validation, six scenarios, stale inputs, cited evidence, synthetic historical returns, PDF download, share consent and revocation, mobile overflow and sign-out. They do not create a new persistent account or independently verify every financial formula. Reports and traces are local and ignored by Git.
+From `frontend`, run `npm ci`, `npx playwright install chromium`, then `npx playwright test`. Start the backend and local frontend first. The default test URL is `http://127.0.0.1:5174`; set `INVESTLENS_FRONTEND_URL` to the active loopback frontend URL if needed. Use `npx playwright test --ui` for the visual runner or `npx playwright show-report` for the HTML report. The suite uses isolated synthetic demo sessions. Each demo owns its own share links; normal account login still rotates its token. The tests cover landing and authentication form switching, all four presets, custom profile, allocation validation, six scenarios, stale inputs, cited evidence, synthetic historical returns, PDF download, share consent and revocation, mobile overflow and sign-out. They do not create a new persistent account or independently verify every financial formula. Reports and traces are local and ignored by Git.

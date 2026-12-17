@@ -36,8 +36,12 @@ public class DemoService {
 
     public AuthResponse start() {
         seed();
-        var token = tokens.issue(USERNAME);
+        var token = tokens.issue("demo:" + UUID.randomUUID().toString().replace("-", ""));
         return new AuthResponse(USERNAME, token.token(), token.expiresAt());
+    }
+
+    public static String displayUsername(String principal) {
+        return principal.startsWith("demo:") ? USERNAME : principal;
     }
 
     public List<DemoPreset> presets() {

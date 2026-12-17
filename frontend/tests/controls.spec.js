@@ -75,9 +75,19 @@ test("remaining UI controls, input bounds, cited evidence, clipboard and adaptiv
     }
     for (const section of [risk, benchmark]) {
       await section.locator("summary").click();
-      await expect(section.locator("pre")).toBeVisible();
+      await expect(
+        section.getByRole("table", {
+          name: "Model assumptions",
+          includeHidden: true,
+        }),
+      ).toBeVisible();
       await section.locator("summary").click();
-      await expect(section.locator("pre")).toBeHidden();
+      await expect(
+        section.getByRole("table", {
+          name: "Model assumptions",
+          includeHidden: true,
+        }),
+      ).toBeHidden();
     }
     await profile.locator("summary").click();
     await expect(profile.getByLabel("RD", { exact: true })).toBeHidden();

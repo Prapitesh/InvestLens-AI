@@ -162,6 +162,19 @@ test("human-style demo journey: five sections and independent concurrent session
           }),
         ).toBeVisible();
         await expect(benchmark.locator(".benchmark")).toHaveCount(4);
+        const recovery =
+          result.recoveryMonths != null
+            ? result.recoveryMonths +
+              (result.recoveryMonths === 1 ? " month" : " months")
+            : result.assumptions.oneTimeMarketShockPercent > 0
+              ? "Not recovered within horizon"
+              : "Not applicable (no market shock)";
+        await expect(
+          risk
+            .locator(".range-row")
+            .filter({ hasText: "Recovery" })
+            .locator("b"),
+        ).toHaveText(recovery);
         await nav("Stress testing", "risk");
         await screenshot("02-" + key.toLowerCase(), risk);
       }
@@ -207,12 +220,14 @@ test("human-style demo journey: five sections and independent concurrent session
         }
       }
       await expect(
-        benchmark.locator("table").last().locator("tbody tr"),
+        benchmark.locator("table").nth(1).locator("tbody tr"),
       ).toHaveCount(7);
       await benchmark
         .getByText("Assumptions and limitations", { exact: true })
         .click();
-      await expect(benchmark.locator("pre")).toBeVisible();
+      await expect(
+        benchmark.getByRole("table", { name: "Model assumptions" }),
+      ).toBeVisible();
       await screenshot("03-benchmarks", benchmark);
       await benchmark
         .getByText("Assumptions and limitations", { exact: true })
@@ -277,6 +292,12 @@ test("human-style demo journey: five sections and independent concurrent session
       expect(data.observations).toBe(21);
       expect(data.varExceedances).toBe(1);
       expect(data.backtestDays).toBe(1);
+      await expect(
+        historical.getByText(
+          "Rolling VaR coverage: 1 exceedance over 1 observation (100.00%).",
+          { exact: true },
+        ),
+      ).toBeVisible();
       await metric(historical, "Daily VaR (95%)", "10.00%");
       await metric(historical, "Daily CVaR (95%)", "11.00%");
       await metric(historical, "Max drawdown", "20.80%");

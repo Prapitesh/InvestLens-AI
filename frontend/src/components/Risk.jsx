@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { money, pct, human } from "../api.js";
+import { RiskAssumptions } from "./Assumptions.jsx";
 export function Metrics({ items }) {
   return (
     <div className="metrics">
@@ -179,9 +180,12 @@ export default function Risk({ result, pdf, makeShare, share, revoke, busy }) {
           <div className="range-row">
             <span>Recovery</span>
             <b>
-              {result.recoveryMonths == null
-                ? "N/A / not recovered"
-                : result.recoveryMonths + " months"}
+              {result.recoveryMonths != null
+                ? result.recoveryMonths +
+                  (result.recoveryMonths === 1 ? " month" : " months")
+                : result.assumptions.oneTimeMarketShockPercent > 0
+                  ? "Not recovered within horizon"
+                  : "Not applicable (no market shock)"}
             </b>
           </div>
           <small>Percentiles are not guarantees.</small>
@@ -202,7 +206,7 @@ export default function Risk({ result, pdf, makeShare, share, revoke, busy }) {
       <ShareControls {...{ share, revoke }} />
       <details>
         <summary>Assumptions and invalidators</summary>
-        <pre>{JSON.stringify(result.assumptions, null, 2)}</pre>
+        <RiskAssumptions assumptions={result.assumptions} />
         {[...result.reasons, ...result.invalidators].map((x) => (
           <p key={x}>• {x}</p>
         ))}

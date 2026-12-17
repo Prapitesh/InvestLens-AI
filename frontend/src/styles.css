@@ -644,3 +644,18 @@ footer {
     max-width: 100%;
   }
 }
+
+.assumption-table {
+  table-layout: fixed;
+}
+.assumption-table th[scope="row"] {
+  width: 35%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.assumption-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}

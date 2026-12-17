@@ -114,9 +114,18 @@ export default function Historical({ token }) {
             ]}
           />
           <p>
-            Rolling VaR coverage: {result.varExceedances} exceedances over{" "}
-            {result.backtestDays} observations (
-            {pct(result.exceedanceRatePercent)}).
+            Rolling VaR coverage:{" "}
+            {result.backtestDays === 0 ? (
+              "Not enough observations for rolling coverage (requires more than 20 returns)."
+            ) : (
+              <>
+                {result.varExceedances}{" "}
+                {result.varExceedances === 1 ? "exceedance" : "exceedances"}{" "}
+                over {result.backtestDays}{" "}
+                {result.backtestDays === 1 ? "observation" : "observations"} (
+                {pct(result.exceedanceRatePercent)}).
+              </>
+            )}
           </p>
           <p>{result.assumption}</p>
         </>

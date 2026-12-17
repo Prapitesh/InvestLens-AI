@@ -1,5 +1,6 @@
 import React from "react";
 import { money, human } from "../api.js";
+import { BenchmarkAssumptions } from "./Assumptions.jsx";
 export default function Benchmark({ result: r }) {
   if (!r) return null;
   const max = Math.max(
@@ -121,7 +122,7 @@ export default function Benchmark({ result: r }) {
       </div>
       <details>
         <summary>Assumptions and limitations</summary>
-        <pre>{JSON.stringify(r.assumptions, null, 2)}</pre>
+        <BenchmarkAssumptions assumptions={r.assumptions} />
         {[...r.reasons, ...r.invalidators].map((x) => (
           <p key={x}>• {x}</p>
         ))}

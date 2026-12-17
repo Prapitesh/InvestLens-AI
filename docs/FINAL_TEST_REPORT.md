@@ -89,3 +89,9 @@ The final Maven tests passed before packaging; the first packaging attempt faile
 - Maven Checkstyle validation passed with zero reported violations under the repository's configured rules.
 - Added pinned Prettier as a development-only dependency; formatted all frontend source, CSS, HTML, scripts, tests and Vite/Playwright configuration. `npm run format:check` passed for all 17 matched files. The frontend production build and all five live Playwright tests passed again (26.2 seconds).
 - Added reproducible frontend format, format:check and test commands. No intentional business-logic changes were introduced by formatting. Full semantic linting, independent security review and formal financial-model verification are not claimed.
+## Presentation corrections
+
+- Risk recovery now distinguishes no modeled market shock from failure to recover within the investment horizon. Numeric recovery durations use correct singular/plural wording.
+- Historical rolling VaR coverage uses correct singular/plural labels and distinguishes insufficient rolling observations from zero exceedances.
+- Both assumption panels use readable labeled tables, with explicit units, separate benchmark product rates and wrapping for narrow screens. Financial calculation and API contracts are unchanged.
+- Frontend formatting check, production build and all five Playwright regression tests passed (26.7 seconds), including the updated assumptions, recovery and historical-risk assertions.

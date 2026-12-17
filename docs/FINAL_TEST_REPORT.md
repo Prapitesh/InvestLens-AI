@@ -5,12 +5,12 @@
 
 ## Current release verification (without a language model)
 
-- 17 December 2026: 101 Maven tests passed, zero failures, errors or skipped tests, including live PostgreSQL integration.
+- 17 December 2026: 106 Maven tests passed, zero failures, errors or skipped tests, including live PostgreSQL integration.
 - Executable backend rebuilt successfully; JAR inspection confirms no Spring AI or Ollama libraries.
 - Live backend health returned UP and PostgreSQL.
-- All 9 Playwright tests passed in 47.9 seconds against the rebuilt application on the normal local ports.
+- All 10 Playwright tests passed in 41.4 seconds against the rebuilt application on the normal local ports.
 - Vite production build succeeded. The saved Playwright run status is passed with no failed tests.
-- The cited evidence assistant and deterministic explanation endpoint remain functional. The optional generated commentary, model configuration and model dependencies were removed. The updated Postman collection passed on the final running backend using Newman 6.2.1: 39 requests, 39 test scripts, 69 assertions, zero failures, 5.8 seconds total, 68 ms average response time (17 December 2026).
+- The cited evidence assistant and deterministic explanation endpoint remain functional. The optional generated commentary, model configuration and model dependencies were removed. The updated Postman collection passed on the final running backend using Newman 6.2.1: 42 requests, 42 test scripts, 77 assertions, zero failures, 7.8 seconds total, 101 ms average response time (17 December 2026).
 - The repository retains its original name for compatibility. Describe the submission as a mathematical simulation and rule-based evidence application rather than an LLM-powered product.
 ## Previous release checks (before removal of the optional language model)
 
@@ -110,3 +110,10 @@ The final Maven tests passed before packaging; the first packaging attempt faile
 - Fixed recording finalization and added optional isolated output directory and shortened smoke mode. Ran that smoke workflow to completion against the rebuilt backend: seven PNGs, a PDF and a 2,592,331-byte WebM were produced. The submission gallery and sample PDF were refreshed. The published narrated video remains the earlier demonstration, not the shortened smoke recording.
 - The backend restart invalidated prior tokens. Session refresh remains tab-scoped, server tokens expire after two hours, and fresh synthetic QA accounts from live tests remain in the local database. No actual personal credentials or database contents are included in the archive.
 - Scope is the tested local educational prototype, not production hosting, independent model validation, full penetration testing or formal accessibility certification. Only Chromium-based browser automation and simulated viewport sizes are verified.
+
+## Research-based resilience release
+
+- Added authenticated POST /api/risk/resilience, deterministic compound-crisis modeling, integer-paisa cash calculations, reverse thresholds, alternative corrective actions and a 35-cell liquidity heatmap.
+- Added five independent arithmetic unit tests, three Postman requests and one browser regression for refresh, recalculation, 320px layout and sign-out. Initial browser run exposed an incorrectly scoped test locator; correcting the locator produced a passing isolated test and a full 10/10 rerun (41.4 seconds).
+- Full Maven suite: 106 tests, zero failures, zero errors, zero skipped (live PostgreSQL enabled). Newman: 42 requests, 77 assertions, zero failures (7.8 seconds). Production build and format checks passed.
+- Research basis and assumptions are described in RESILIENCE_METHODOLOGY.md. The calculation is educational, not regulatory compliance, empirical validation or a recommendation to cut essential expenses. PDF/share functionality and the published narrated video still cover the original stress scenarios. New screenshot 08-Resilience-boundary.png captured from the running application.

@@ -659,3 +659,27 @@ footer {
   overflow-wrap: anywhere;
   vertical-align: top;
 }
+
+.resilience-map {
+  min-width: 720px;
+}
+.resilience-map td {
+  min-width: 82px;
+  border: 2px solid white;
+}
+.resilience-cell strong,
+.resilience-cell small {
+  display: block;
+}
+.resilience-cell.covered {
+  background: #d9f0e1;
+  color: #14532d;
+}
+.resilience-cell.depleted {
+  background: #fff0ca;
+  color: #714800;
+}
+.resilience-cell.shortfall {
+  background: #fce0df;
+  color: #8a2421;
+}

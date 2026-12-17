@@ -121,6 +121,10 @@ npm run dev
 ```
 Open http://127.0.0.1:5173. If that port is occupied, run `npm run dev -- --port 5174` and use http://127.0.0.1:5174. Vite proxies all /api requests to the backend on port 8080. Use `npm run build` for the frontend bundle. Both servers bind to loopback. Real credentials are not stored in browser storage; sessions remain in memory.
 
+### Verified browser demo
+
+Dashboard screenshot: [docs/dashboard-demo.png](docs/dashboard-demo.png). From frontend, run node scripts/smoke.mjs with the backend and frontend running on ports 8080 and 5174 (or set INVESTLENS_FRONTEND_URL). It launches an isolated Chrome/Edge profile, verifies the demo, crash and job-loss workflow, and captures the synthetic-data dashboard.
+
 ### Three-minute demo walkthrough
 - 0:00–0:30: click Start demo to load the synthetic first-job profile, crash simulation and benchmark results.
 - 0:30–1:15: review the crash drawdown, P10/P50/P90 outcomes and assumptions. Switch to Job loss, run analysis, and compare emergency cash and portfolio values.

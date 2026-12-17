@@ -86,6 +86,31 @@ Run `mvn clean verify` in the backend folder. Checkstyle enforces the rules in c
 
 Local security is intended for the prototype. Do not expose the HTTP server publicly without HTTPS, rate limiting, account recovery, persistent session management, deployment-specific CORS configuration, and a security review. The frontend is not implemented yet.
 
+## Advanced risk lab and evidence workflow
+
+The advanced prototype adds the following endpoints (bearer token required unless marked public):
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | /api/risk/scenario | Monthly stress timeline and P10/P50/P90 simulated outcomes |
+| POST | /api/risk/historical | Empirical daily 95% VaR/CVaR, drawdown, cumulative return and rolling VaR coverage |
+| POST | /api/portfolio/compare | Same-budget benchmark and sensitivity comparison |
+| POST | /api/ai/evidence | Allowlisted educational topics with claim citations, source check date and limitations |
+| GET | /api/demo/presets | Synthetic profile presets (public) |
+| POST | /api/demo/start | Local demo session (public, loopback only) |
+| POST | /api/reports/risk-pdf | Risk scenario PDF |
+| POST | /api/share | Explicitly consent to saving a summary for 24 hours |
+| GET | /api/share/{id} | Read-only summary (public locally, opaque ID) |
+| POST | /api/share/{id}/revoke | Revoke an owned summary |
+
+Risk scenarios include BASELINE, MARKET_CRASH, RECESSION, JOB_LOSS, SALARY_REDUCTION and EMERGENCY_EXPENSE. A crash applies a hypothetical product-risk-weighted shock. Recession includes a 30% salary reduction; a job-loss scenario removes salary for the selected disruption duration. Essential cash deficits draw from emergency savings; forced liquidation and reserve replenishment are not modeled. Portfolio drawdown excludes contributions, and recovery may not occur within the modeled horizon. Current portfolio weights are optional and must total 100 when supplied. Return and volatility inputs are illustrative, not calibrated historical estimates.
+
+Historical risk accepts ordered daily return percentages plus source name, HTTPS URL and date range. For reproducible real data use the official NSE Indices historical download (https://www.niftyindices.com/reports/historical-data), calculate consecutive close-to-close percentage returns, and enter the series in date order. It is not bundled or independently verified. The rolling VaR coverage check uses preceding 20 observations and does not backtest an allocation strategy. A synthetic test series must not be presented as historical evidence.
+
+The evidence endpoint restricts the supported topics to risk, affordability, why this result, SIP versus RD, withdrawal and fees. It returns extractive summaries with citations, and rejects other topics. Source pages were checked on 2026-12-17; dates do not guarantee future freshness. The separate generative endpoint remains advisory and can be inaccurate. Financial calculations are always performed by typed Java services.
+
+Demo account demo_investlens is reserved and seeded with a random BCrypt password, never printed or committed. The local one-click demo flow uses synthetic profile presets and does not store profiles. Sharing saves only summary values and an owner identifier, not raw salary, expenses or credentials, in shared_results. Links are read-only, expire after 24 hours, and can be revoked by their creator. They work on this local deployment only; do not expose the loopback demo API publicly. Financial results may still be sensitive; explicit consent is required.
+
 ## Collaboration
 Develop on stage. The repository owner reviews changes before merging into protected main.
 

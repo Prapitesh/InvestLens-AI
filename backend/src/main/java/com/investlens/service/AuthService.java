@@ -31,6 +31,9 @@ public class AuthService {
     public AuthResponse register(AuthRequest request) {
         validatePassword(request.password());
         String username = normalize(request.username());
+        if (DemoService.USERNAME.equals(username)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Reserved demo username");
+        }
         try {
             repository.saveAndFlush(new UserAccount(username, encoder.encode(request.password())));
         } catch (DataIntegrityViolationException exception) {

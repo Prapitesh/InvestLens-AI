@@ -1,6 +1,7 @@
 package com.investlens.controller;
 
 import com.investlens.dto.HistoricalRiskRequest;
+import com.investlens.dto.HistoricalRiskResult;
 import com.investlens.dto.RiskScenarioRequest;
 import com.investlens.dto.RiskScenarioResult;
 import com.investlens.service.HistoricalRiskService;
@@ -11,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
+
 
 @RestController
 @RequestMapping("/api/risk")
@@ -31,7 +32,7 @@ public class RiskController {
     }
 
     @PostMapping("/historical")
-    public Map<String, Object> historical(@Valid @RequestBody HistoricalRiskRequest request) {
+    public HistoricalRiskResult historical(@Valid @RequestBody HistoricalRiskRequest request) {
         return historical.analyze(request);
     }
 }

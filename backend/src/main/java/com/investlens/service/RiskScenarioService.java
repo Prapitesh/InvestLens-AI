@@ -66,7 +66,7 @@ public class RiskScenarioService {
         double monthlyGrowth = Math.pow(1 + annualReturn, 1.0 / 12);
         double baseline = request.startingPortfolio().doubleValue();
         double value = baseline;
-        double peak = value;
+
         double unitIndex = 1;
         double unitPeak = 1;
         double maxDrawdown = 0;
@@ -100,7 +100,7 @@ public class RiskScenarioService {
             if (shockMonth > 0 && recovery == null && unitIndex >= 1) {
                 recovery = month - shockMonth;
             }
-            peak = Math.max(peak, value);
+
             timeline.add(new RiskScenarioResult.Month(month, round(salary), round(contribution),
                     round(value), round(value / Math.pow(1 + inflation, month / 12.0)),
                     round(cash), round(unpaid), round(drawdown)));
@@ -119,6 +119,7 @@ public class RiskScenarioService {
         Arrays.sort(outcomes);
         Map<String, Object> assumptions = new LinkedHashMap<>();
         assumptions.put("weightsPercent", weights);
+        assumptions.put("allocationBasis", weights.isEmpty() ? "Unallocated cash; no eligible allocation" : "User weights or modeled proposed allocation");
         assumptions.put("annualReturnPercent", round(annualReturn * 100));
         assumptions.put("annualVolatilityPercent", round(volatility * 100));
         assumptions.put("oneTimeMarketShockPercent", round(shock * 100));
@@ -152,7 +153,7 @@ public class RiskScenarioService {
         }
         var allocation = portfolio.allocate(request.profile());
         if (allocation.allocations().isEmpty()) {
-            return Map.of("rd", BigDecimal.valueOf(100));
+            return Map.of();
         }
         Map<String, BigDecimal> result = new LinkedHashMap<>();
         BigDecimal total = allocation.monthlyInvestment();

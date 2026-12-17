@@ -3,7 +3,9 @@ import { mkdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { homedir } from "node:os";
 
-const dest = join(homedir(), "Downloads", "InvestLens-Submission");
+const dest =
+  process.env.INVESTLENS_MEDIA_DIR ||
+  join(homedir(), "Downloads", "InvestLens-Submission");
 const gallery = join(dest, "Image-Gallery");
 await mkdir(gallery, { recursive: true });
 const browser = await chromium.launch({ headless: true });
@@ -16,7 +18,8 @@ const context = await browser.newContext({
 const page = await context.newPage();
 const video = page.video();
 const base = process.env.INVESTLENS_FRONTEND_URL || "http://127.0.0.1:5174";
-const wait = (ms) => page.waitForTimeout(ms);
+const wait = (ms) =>
+  page.waitForTimeout(process.env.INVESTLENS_MEDIA_SMOKE === "true" ? 100 : ms);
 const click = (name) => page.getByRole("button", { name, exact: true }).click();
 const shot = async (name, selector) => {
   if (selector) {
@@ -192,11 +195,11 @@ try {
   await clearCaption();
   await click("Sign out");
   console.log("Demo workflow completed");
-} finally {
   await context.close();
+  const output = join(dest, "InvestLens-Demo.webm");
+  await video.saveAs(output);
+  console.log("Video saved:", output, (await stat(output)).size, "bytes");
+  console.log("Gallery:", gallery);
+} finally {
   await browser.close();
 }
-const output = join(dest, "InvestLens-Demo.webm");
-await video.saveAs(output);
-console.log("Video saved:", output, (await stat(output)).size, "bytes");
-console.log("Gallery:", gallery);

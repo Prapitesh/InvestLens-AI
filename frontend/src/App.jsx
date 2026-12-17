@@ -363,15 +363,17 @@ function Dashboard() {
     }
   }
   async function pdf() {
+    const token = session.token;
     setBusy(true);
     setError("");
     try {
       const blob = await api("/reports/risk-pdf", {
         method: "POST",
         body: executed,
-        token: session.token,
+        token,
         binary: true,
       });
+      if (activeToken.current !== token) return;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -379,9 +381,9 @@ function Dashboard() {
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) {
-      setError(e.message);
+      if (activeToken.current === token) setError(e.message);
     } finally {
-      setBusy(false);
+      if (activeToken.current === token) setBusy(false);
     }
   }
   async function makeShare() {
@@ -392,30 +394,40 @@ function Dashboard() {
       )
     )
       return;
+    const token = session.token;
     setBusy(true);
     setError("");
     try {
       const data = await post(
         "/share",
         { scenario: executed, consent: true },
-        session.token,
+        token,
       );
+      if (activeToken.current !== token) return;
       setShare({
         ...data,
         url: location.origin + "/?share=" + encodeURIComponent(data.id),
       });
     } catch (e) {
-      setError(e.message);
+      if (activeToken.current === token) setError(e.message);
     } finally {
-      setBusy(false);
+      if (activeToken.current === token) setBusy(false);
     }
   }
   async function revoke() {
+    const token = session.token;
+    setBusy(true);
+    setError("");
     try {
-      await post("/share/" + share.id + "/revoke", undefined, session.token);
-      setShare(null);
+      await post("/share/" + share.id + "/revoke", undefined, token);
+      if (activeToken.current === token) setShare(null);
     } catch (e) {
-      setError(e.message);
+      if (activeToken.current === token) {
+        if (e.status === 404) setShare(null);
+        else setError(e.message);
+      }
+    } finally {
+      if (activeToken.current === token) setBusy(false);
     }
   }
   let stale = false;

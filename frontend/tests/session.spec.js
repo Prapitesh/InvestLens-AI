@@ -191,3 +191,21 @@ test("temporary verification failure permits retry; revoked and expired sessions
     headers: { Authorization: "Bearer " + expiring.token },
   });
 });
+
+test("a revoked active session clears private workspace on the next protected action", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.getByRole("button", { name: /Start demo/ }).click();
+  await expect(page.locator("#risk h2")).toHaveText("Market crash");
+  const session = await savedSession(page);
+  const revoke = await page.request.post(url + "/api/auth/logout", {
+    headers: { Authorization: "Bearer " + session.token },
+  });
+  expect(revoke.status()).toBe(204);
+  await page.getByRole("button", { name: "Export risk PDF" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "expired or been revoked",
+  );
+  await assertCleared(page, session.token);
+});

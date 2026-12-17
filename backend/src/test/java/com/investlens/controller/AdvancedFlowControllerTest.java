@@ -141,4 +141,17 @@ class AdvancedFlowControllerTest {
             assertTrue(text.contains("What could invalidate"));
         }
     }
+
+    @Test
+    void jobLossRiskReportUsesCurrentBrandingAndNoShockRecoveryLabel() throws Exception {
+        byte[] bytes = mvc.perform(post("/api/reports/risk-pdf").header(HttpHeaders.AUTHORIZATION, demoToken())
+                        .contentType(MediaType.APPLICATION_JSON).content(SCENARIO.replace("MARKET_CRASH", "JOB_LOSS")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        try (var document = Loader.loadPDF(bytes)) {
+            String text = new PDFTextStripper().getText(document);
+            assertTrue(text.contains("InvestLens"));
+            assertTrue(!text.contains("InvestLens AI"));
+            assertTrue(text.contains("Not applicable (no market shock)"));
+        }
+    }
 }

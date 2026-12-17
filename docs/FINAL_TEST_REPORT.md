@@ -5,12 +5,12 @@
 
 ## Current release verification (without a language model)
 
-- 17 December 2026: 100 Maven tests passed, zero failures, errors or skipped tests, including live PostgreSQL integration.
+- 17 December 2026: 101 Maven tests passed, zero failures, errors or skipped tests, including live PostgreSQL integration.
 - Executable backend rebuilt successfully; JAR inspection confirms no Spring AI or Ollama libraries.
 - Live backend health returned UP and PostgreSQL.
-- All 5 Playwright tests passed in 25.4 seconds against the rebuilt application on the normal local ports.
+- All 9 Playwright tests passed in 47.9 seconds against the rebuilt application on the normal local ports.
 - Vite production build succeeded. The saved Playwright run status is passed with no failed tests.
-- The cited evidence assistant and deterministic explanation endpoint remain functional. The optional generated commentary, model configuration and model dependencies were removed. The updated Postman collection passed on the final running backend using Newman 6.2.1: 39 requests, 39 test scripts, 69 assertions, zero failures, 6.7 seconds total, 89 ms average response time (17 December 2026).
+- The cited evidence assistant and deterministic explanation endpoint remain functional. The optional generated commentary, model configuration and model dependencies were removed. The updated Postman collection passed on the final running backend using Newman 6.2.1: 39 requests, 39 test scripts, 69 assertions, zero failures, 5.8 seconds total, 68 ms average response time (17 December 2026).
 - The repository retains its original name for compatibility. Describe the submission as a mathematical simulation and rule-based evidence application rather than an LLM-powered product.
 ## Previous release checks (before removal of the optional language model)
 
@@ -102,3 +102,11 @@ The final Maven tests passed before packaging; the first packaging attempt faile
 - Frontend formatting check and production build passed. All 8 Playwright tests passed in 30.7 seconds, including three new session lifecycle tests. The tests verified a synthetic account's real registration/login and revocation, a demo's full refresh restoration, and handling of expired/revoked sessions and a simulated network failure.
 - Existing backend API and token lifetime are unchanged. Server tokens remain in-memory (two-hour lifetime; backend restart invalidates them). Browser session storage is readable by same-origin scripts and may contain entered financial values until sign-out, expiry or tab closure. This is a localhost prototype; production deployment requires a dedicated secure session architecture and independent security review.
 - One synthetic QA account was registered by the new tests; its token was revoked, but the account row was not deleted. No real credentials were used.
+## Final release regression and media verification
+
+- Corrected report branding in both PDF generators and clarified risk recovery in the PDF. Added an API-level PDF text regression check.
+- Guarded PDF and share responses against session changes, disabled repeat revocation while busy, and handle already-absent shares. Added a browser test proving that a revoked active session clears the private workspace upon a protected action.
+- Full Maven run with both live PostgreSQL flags: 101 tests, 0 failures, 0 errors, 0 skipped. Rebuilt the executable JAR and restarted the local backend; health returned UP and PostgreSQL. Newman: 39 requests, 69 assertions, 0 failures, 5.8 seconds, 68 ms average. All 9 Playwright tests passed (47.9 seconds), and formatting and frontend build passed.
+- Fixed recording finalization and added optional isolated output directory and shortened smoke mode. Ran that smoke workflow to completion against the rebuilt backend: seven PNGs, a PDF and a 2,592,331-byte WebM were produced. The submission gallery and sample PDF were refreshed. The published narrated video remains the earlier demonstration, not the shortened smoke recording.
+- The backend restart invalidated prior tokens. Session refresh remains tab-scoped, server tokens expire after two hours, and fresh synthetic QA accounts from live tests remain in the local database. No actual personal credentials or database contents are included in the archive.
+- Scope is the tested local educational prototype, not production hosting, independent model validation, full penetration testing or formal accessibility certification. Only Chromium-based browser automation and simulated viewport sizes are verified.

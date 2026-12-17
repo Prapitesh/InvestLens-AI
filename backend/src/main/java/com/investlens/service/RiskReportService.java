@@ -1,6 +1,7 @@
 package com.investlens.service;
 
 import com.investlens.dto.RiskScenarioRequest;
+import com.investlens.dto.RiskScenarioResult;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -36,7 +37,7 @@ public class RiskReportService {
                 content.addRect(0, 740, page.getMediaBox().getWidth(), 102);
                 content.fill();
                 content.setNonStrokingColor(Color.WHITE);
-                line(content, bold, 24, 795, "InvestLens AI");
+                line(content, bold, 24, 795, "InvestLens");
                 line(content, font, 12, 770, "Risk report | " + result.scenario() + " | SIMULATED");
                 content.setNonStrokingColor(new Color(25, 41, 48));
                 List<String> metrics = List.of(
@@ -44,7 +45,7 @@ public class RiskReportService {
                         "Stress final value: " + money(result.finalPortfolio()),
                         "Inflation-adjusted final value: " + money(result.realFinalPortfolio()),
                         "Portfolio drawdown: " + result.maximumDrawdownPercent() + "%",
-                        "Recovery months after shock: " + (result.recoveryMonths() == null ? "N/A or not recovered" : result.recoveryMonths()),
+                        "Market shock recovery: " + recoveryLabel(result),
                         "Emergency savings remaining: " + money(result.remainingEmergencySavings()),
                         "Unfunded essential expenses: " + money(result.unfundedExpenses()),
                         "Simulated P10 / P50 / P90:",
@@ -70,6 +71,15 @@ public class RiskReportService {
             document.save(bytes);
             return bytes.toByteArray();
         }
+    }
+
+    private String recoveryLabel(RiskScenarioResult result) {
+        if (result.recoveryMonths() != null) {
+            int months = result.recoveryMonths();
+            return months + (months == 1 ? " month" : " months");
+        }
+        Number shock = (Number) result.assumptions().get("oneTimeMarketShockPercent");
+        return shock.doubleValue() > 0 ? "Not recovered within horizon" : "Not applicable (no market shock)";
     }
 
     private String money(double amount) {

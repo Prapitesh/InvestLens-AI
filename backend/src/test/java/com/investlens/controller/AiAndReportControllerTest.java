@@ -112,7 +112,8 @@ class AiAndReportControllerTest {
         try (PDDocument document = Loader.loadPDF(bytes)) {
             assertEquals(1, document.getNumberOfPages());
             String text = new PDFTextStripper().getText(document);
-            assertTrue(text.contains("InvestLens AI"));
+            assertTrue(text.contains("InvestLens"));
+            assertTrue(!text.contains("InvestLens AI"));
             assertTrue(text.contains("347428.93"));
             assertTrue(text.contains("not current financial offers"));
         }

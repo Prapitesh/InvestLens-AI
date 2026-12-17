@@ -82,7 +82,7 @@ function Timeline({ data }) {
     </div>
   );
 }
-function ShareControls({ share, revoke }) {
+function ShareControls({ share, revoke, busy }) {
   const [copyStatus, setCopyStatus] = useState("");
   async function copy() {
     try {
@@ -106,7 +106,7 @@ function ShareControls({ share, revoke }) {
         <button className="secondary" onClick={copy}>
           Copy
         </button>
-        <button className="secondary" onClick={revoke}>
+        <button className="secondary" onClick={revoke} disabled={busy}>
           Revoke
         </button>
       </div>
@@ -120,7 +120,7 @@ export default function Risk({ result, pdf, makeShare, share, revoke, busy }) {
       <section id="risk" className="panel">
         <h2>Risk lab</h2>
         <p>Run an analysis to populate the dashboard.</p>
-        <ShareControls {...{ share, revoke }} />
+        <ShareControls {...{ share, revoke, busy }} />
       </section>
     );
   return (
@@ -203,7 +203,7 @@ export default function Risk({ result, pdf, makeShare, share, revoke, busy }) {
           Create read-only link
         </button>
       </div>
-      <ShareControls {...{ share, revoke }} />
+      <ShareControls {...{ share, revoke, busy }} />
       <details>
         <summary>Assumptions and invalidators</summary>
         <RiskAssumptions assumptions={result.assumptions} />

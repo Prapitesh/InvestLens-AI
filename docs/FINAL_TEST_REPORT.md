@@ -10,7 +10,7 @@
 - Live backend health returned UP and PostgreSQL.
 - All 5 Playwright tests passed in 25.4 seconds against the rebuilt application on the normal local ports.
 - Vite production build succeeded. The saved Playwright run status is passed with no failed tests.
-- The cited evidence assistant and deterministic explanation endpoint remain functional. The optional generated commentary, model configuration and model dependencies were removed. The Postman collection was updated to expect deterministic output; its full final-build run is not verified.
+- The cited evidence assistant and deterministic explanation endpoint remain functional. The optional generated commentary, model configuration and model dependencies were removed. The updated Postman collection passed on the final running backend using Newman 6.2.1: 39 requests, 39 test scripts, 69 assertions, zero failures, 6.7 seconds total, 89 ms average response time (17 December 2026).
 - The repository retains its original name for compatibility. Describe the submission as a mathematical simulation and rule-based evidence application rather than an LLM-powered product.
 ## Previous release checks (before removal of the optional language model)
 
@@ -23,7 +23,7 @@
 | Spring Boot executable JAR | Packaging succeeded after releasing the running JAR's Windows file lock |
 | Playwright against updated backend on 8080 and frontend on 5174 | 5 passed, 0 failed, 48.7 seconds |
 | Vite production build | Succeeded |
-| Earlier Postman baseline | 39 requests, 69 assertions, zero failures; fresh final-build rerun not verified |
+| Earlier Postman baseline | 39 requests, 69 assertions, zero failures; final-build rerun also passed |
 | Source link reachability | Five curated SEBI Investor/DICGC pages opened on 17 December 2026 |
 
 ## Browser coverage
@@ -73,4 +73,4 @@ Do not publish the local test reports or credentials. Use the tracked collection
 
 This is a localhost educational prototype. All product returns, volatility and shock assumptions are illustrative, not real-time offers or calibrated forecasts. The historical tool evaluates user-supplied returns and rolling VaR coverage, not a verified allocation-strategy backtest. The evidence assistant retrieves curated summaries, not vector-based RAG. No generative model is used in the current release. Financial estimates exclude real fees, taxes, execution constraints and many market dynamics. The fixed-weight stress model does not enforce minimum trade sizes during reduced-income months. Authentication tokens are in-memory and local HTTP is not suitable for a public deployment. A full security penetration test, accessibility audit, cross-browser suite, production hosting and independent model validation were not completed.
 
-The final Maven tests passed before packaging; the first packaging attempt failed due to the running JAR file lock, and a separate packaging run succeeded after stopping that instance. All final browser checks were executed against the rebuilt application. A fresh final-build Newman run could not be completed due to a tool restriction. This report is not a guarantee of bug-free operation.
+The final Maven tests passed before packaging; the first packaging attempt failed due to the running JAR file lock, and a separate packaging run succeeded after stopping that instance. All final browser checks were executed against the rebuilt application. The final-build Newman rerun subsequently passed all 69 assertions. It used a synthetic QA account; logout and share revocation were verified, but account deletion was not performed. This report is not a guarantee of bug-free operation.

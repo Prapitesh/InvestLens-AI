@@ -1,4 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import {
+  readTabSession,
+  saveTabSession,
+  clearTabSession,
+  readWorkspace,
+  saveWorkspace,
+} from "./session.js";
 import { api, post } from "./api.js";
 import Profile from "./components/Profile.jsx";
 import Risk from "./components/Risk.jsx";
@@ -47,6 +54,10 @@ function Dashboard() {
     [username, setUsername] = useState(""),
     [password, setPassword] = useState(""),
     [register, setRegister] = useState(false);
+  const [restoring, setRestoring] = useState(() => Boolean(readTabSession()));
+  const [restoreError, setRestoreError] = useState("");
+  const [restoreAttempt, setRestoreAttempt] = useState(0);
+  const activeToken = useRef(null);
   useEffect(() => {
     api("/health")
       .then(setHealth)
@@ -55,6 +66,146 @@ function Dashboard() {
       .then(setPresets)
       .catch(() => {});
   }, []);
+  function resetWorkspace() {
+    setProfile(initial);
+    setStarting(100000);
+    setWeights({ equity: 60, rd: 40 });
+    setInflation(6);
+    setScenario("MARKET_CRASH");
+    setDuration(3);
+    setExpense(40000);
+    setResult(null);
+    setBenchmark(null);
+    setEvidence(null);
+    setExecuted(null);
+    setShare(null);
+  }
+  function clearSession(message = "") {
+    activeToken.current = null;
+    clearTabSession();
+    setSession(null);
+    resetWorkspace();
+    setUsername("");
+    setPassword("");
+    setRegister(false);
+    setRestoring(false);
+    setRestoreError("");
+    setBusy(false);
+    setError(message);
+  }
+  function establishSession(auth) {
+    if (activeToken.current !== auth.token) {
+      resetWorkspace();
+    }
+    activeToken.current = auth.token;
+    saveTabSession(auth);
+    setSession(auth);
+  }
+  useEffect(() => {
+    const saved = readTabSession();
+    if (!saved) {
+      setRestoring(false);
+      return;
+    }
+    let active = true;
+    setRestoring(true);
+    setRestoreError("");
+    api("/auth/me", { token: saved.token })
+      .then((identity) => {
+        if (!active) return;
+        const workspace = readWorkspace(saved.token);
+        establishSession({ ...saved, username: identity.username });
+        if (workspace) {
+          setProfile(workspace.profile ?? initial);
+          setStarting(workspace.starting ?? 100000);
+          setWeights(workspace.weights ?? { equity: 60, rd: 40 });
+          setInflation(workspace.inflation ?? 6);
+          setScenario(workspace.scenario ?? "MARKET_CRASH");
+          setDuration(workspace.duration ?? 3);
+          setExpense(workspace.expense ?? 40000);
+          setResult(workspace.result ?? null);
+          setBenchmark(workspace.benchmark ?? null);
+          setEvidence(workspace.evidence ?? null);
+          setExecuted(workspace.executed ?? null);
+          setShare(
+            workspace.share &&
+              Date.parse(workspace.share.expiresAt) > Date.now()
+              ? workspace.share
+              : null,
+          );
+        }
+        setRestoring(false);
+      })
+      .catch((e) => {
+        if (!active) return;
+        if (e.status === 401) {
+          clearSession(
+            "Your session has expired or been revoked. Please sign in or start a new demo.",
+          );
+        } else {
+          setRestoreError(
+            "Could not verify your session. Check that the backend is running, then retry.",
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [restoreAttempt]);
+  useEffect(() => {
+    if (!session) return;
+    function rejected(event) {
+      if (event.detail === activeToken.current) {
+        clearSession(
+          "Your session has expired or been revoked. Please sign in or start a new demo.",
+        );
+      }
+    }
+    window.addEventListener("investlens:session-rejected", rejected);
+    const timeout = setTimeout(
+      () =>
+        clearSession(
+          "Your session has expired. Please sign in or start a new demo.",
+        ),
+      Math.max(0, Date.parse(session.expiresAt) - Date.now()),
+    );
+    return () => {
+      clearTimeout(timeout);
+      window.removeEventListener("investlens:session-rejected", rejected);
+    };
+  }, [session]);
+  useEffect(() => {
+    if (session) {
+      saveWorkspace(session.token, {
+        profile,
+        starting,
+        weights,
+        inflation,
+        scenario,
+        duration,
+        expense,
+        result,
+        benchmark,
+        evidence,
+        executed,
+        share,
+      });
+    }
+  }, [
+    session,
+    profile,
+    starting,
+    weights,
+    inflation,
+    scenario,
+    duration,
+    expense,
+    result,
+    benchmark,
+    evidence,
+    executed,
+    share,
+  ]);
   const numeric = (p) =>
     Object.fromEntries(
       Object.entries(p).map(([k, v]) => [
@@ -128,14 +279,15 @@ function Dashboard() {
           auth.token,
         ),
       ]);
+      if (activeToken.current !== auth.token) return;
       setResult(r);
       setBenchmark(b);
       setEvidence(e);
       setExecuted(input);
     } catch (e) {
-      setError(e.message);
+      if (activeToken.current === auth.token) setError(e.message);
     } finally {
-      setBusy(false);
+      if (activeToken.current === auth.token) setBusy(false);
     }
   }
   async function demo() {
@@ -146,7 +298,7 @@ function Dashboard() {
         session ? Promise.resolve(session) : post("/demo/start"),
         api("/demo/presets"),
       ]);
-      setSession(auth);
+      establishSession(auth);
       setPresets(list);
       const p = list.find((x) => x.id === "first-job") || list[0];
       choose(p);
@@ -176,7 +328,7 @@ function Dashboard() {
     setBusy(true);
     setError("");
     try {
-      setSession(
+      establishSession(
         await post("/auth/" + (register ? "register" : "login"), {
           username,
           password,
@@ -197,16 +349,18 @@ function Dashboard() {
       )
     )
       return;
+    const current = session ?? readTabSession();
+    clearSession();
+    if (!current) return;
+    setBusy(true);
     try {
-      await post("/auth/logout", undefined, session.token);
-    } catch {}
-    setSession(null);
-    setResult(null);
-    setBenchmark(null);
-    setEvidence(null);
-    setExecuted(null);
-    setShare(null);
-    setError("");
+      await post("/auth/logout", undefined, current.token);
+    } catch {
+      // Local session and financial data are already cleared. The server token
+      // expires automatically if a network failure prevented revocation.
+    } finally {
+      setBusy(false);
+    }
   }
   async function pdf() {
     setBusy(true);
@@ -350,7 +504,31 @@ function Dashboard() {
             {error}
           </div>
         )}
-        {!session ? (
+        {restoring ? (
+          <section className="panel" aria-live="polite">
+            <h2>
+              {restoreError
+                ? "Session verification unavailable"
+                : "Restoring your session"}
+            </h2>
+            <p>
+              {restoreError ||
+                "Checking your existing session with the backend."}
+            </p>
+            {restoreError && (
+              <div className="actions">
+                <button
+                  onClick={() => setRestoreAttempt((attempt) => attempt + 1)}
+                >
+                  Retry session
+                </button>
+                <button className="secondary" onClick={logout}>
+                  Discard session
+                </button>
+              </div>
+            )}
+          </section>
+        ) : !session ? (
           <section className="panel landing">
             <div>
               <span className="eyebrow">THREE-MINUTE DEMO</span>
@@ -490,6 +668,7 @@ function Dashboard() {
               profile={executed?.profile || numeric(profile)}
               token={session.token}
               initial={evidence}
+              scope={executed ? JSON.stringify(executed) : "none"}
             />
             <Historical token={session.token} />
           </>

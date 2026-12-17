@@ -1,17 +1,29 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { readPanel, savePanel } from "../session.js";
 import { post, pct } from "../api.js";
 import { Metrics } from "./Risk.jsx";
 export default function Historical({ token }) {
-  const [source, setSource] = useState(""),
+  const [saved] = useState(() => readPanel("historical", token));
+  const [source, setSource] = useState(saved?.source ?? ""),
     [url, setUrl] = useState(
-      "https://www.niftyindices.com/reports/historical-data",
+      saved?.url ?? "https://www.niftyindices.com/reports/historical-data",
     ),
-    [start, setStart] = useState(""),
-    [end, setEnd] = useState(""),
-    [returns, setReturns] = useState(""),
-    [result, setResult] = useState(null),
+    [start, setStart] = useState(saved?.start ?? ""),
+    [end, setEnd] = useState(saved?.end ?? ""),
+    [returns, setReturns] = useState(saved?.returns ?? ""),
+    [result, setResult] = useState(saved?.result ?? null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  useEffect(() => {
+    savePanel("historical", token, "", {
+      source,
+      url,
+      start,
+      end,
+      returns,
+      result,
+    });
+  }, [token, source, url, start, end, returns, result]);
   async function run() {
     setBusy(true);
     setError("");

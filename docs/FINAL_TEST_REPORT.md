@@ -95,3 +95,10 @@ The final Maven tests passed before packaging; the first packaging attempt faile
 - Historical rolling VaR coverage uses correct singular/plural labels and distinguishes insufficient rolling observations from zero exceedances.
 - Both assumption panels use readable labeled tables, with explicit units, separate benchmark product rates and wrapping for narrow screens. Financial calculation and API contracts are unchanged.
 - Frontend formatting check, production build and all five Playwright regression tests passed (26.7 seconds), including the updated assumptions, recovery and historical-risk assertions.
+## Session persistence and refresh regression
+
+- Real account login and independent demo sessions now survive a refresh within the same tab after backend identity verification. Entered financial fields, last completed analysis, historical results, selected evidence and active sharing controls are restored.
+- Sign-out clears tab-scoped data, resets dashboard fields and revokes the backend token when the server is reachable. Passwords are never saved. Expired or revoked sessions return to sign-in; temporary verification failure permits retry instead of silently discarding an active session.
+- Frontend formatting check and production build passed. All 8 Playwright tests passed in 30.7 seconds, including three new session lifecycle tests. The tests verified a synthetic account's real registration/login and revocation, a demo's full refresh restoration, and handling of expired/revoked sessions and a simulated network failure.
+- Existing backend API and token lifetime are unchanged. Server tokens remain in-memory (two-hour lifetime; backend restart invalidates them). Browser session storage is readable by same-origin scripts and may contain entered financial values until sign-out, expiry or tab closure. This is a localhost prototype; production deployment requires a dedicated secure session architecture and independent security review.
+- One synthetic QA account was registered by the new tests; its token was revoked, but the account row was not deleted. No real credentials were used.

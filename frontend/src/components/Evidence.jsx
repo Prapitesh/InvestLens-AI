@@ -1,12 +1,17 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { readPanel, savePanel } from "../session.js";
 import { post } from "../api.js";
 
-export default function Evidence({ profile, token, initial }) {
-  const [topic, setTopic] = useState("sip versus rd");
-  const [result, setResult] = useState(initial);
+export default function Evidence({ profile, token, initial, scope }) {
+  const [saved] = useState(() => readPanel("evidence", token, scope));
+  const [topic, setTopic] = useState(saved?.topic ?? "sip versus rd");
+  const [result, setResult] = useState(saved?.result ?? initial);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    savePanel("evidence", token, scope, { topic, result });
+  }, [token, scope, topic, result]);
   async function ask() {
     setBusy(true);
     setError("");

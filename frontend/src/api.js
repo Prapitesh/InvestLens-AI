@@ -12,13 +12,20 @@ export async function api(
   });
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
-    throw Error(
+    const failure = new Error(
       error.fields
         ? Object.entries(error.fields)
             .map(([k, v]) => k + ": " + v)
             .join("; ")
         : error.message || "Request failed (" + response.status + ")",
     );
+    failure.status = response.status;
+    if (token && response.status === 401) {
+      window.dispatchEvent(
+        new CustomEvent("investlens:session-rejected", { detail: token }),
+      );
+    }
+    throw failure;
   }
   return response.status === 204
     ? null

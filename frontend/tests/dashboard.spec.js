@@ -1,8 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
+// Explicit URL also works in an already-open UI runner without a loaded baseURL.
+const frontendUrl = process.env.INVESTLENS_FRONTEND_URL || 'http://127.0.0.1:5174';
+
+
 test('landing page and connected backend', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(frontendUrl);
   await expect(page.getByText('PostgreSQL connected')).toBeVisible();
   await expect(page.getByRole('button', { name: /Start demo/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
@@ -16,7 +20,7 @@ test('landing page and connected backend', async ({ page }) => {
 test('demo financial profile, all scenarios, evidence, PDF, sharing and mobile', async ({ page, browser }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/');
+  await page.goto(frontendUrl);
   await expect(page.getByText('PostgreSQL connected')).toBeVisible();
   await page.getByRole('button', { name: /Start demo/ }).click();
   const profile = page.locator('#profile');

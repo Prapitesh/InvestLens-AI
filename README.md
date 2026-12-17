@@ -1,4 +1,4 @@
-# InvestLens AI
+# InvestLens
 
 Educational financial digital twin and investment scenario comparison prototype. Java 21, Spring Boot, Spring Data JPA, H2/PostgreSQL, PDFBox and a curated rule-based explanation engine.
 
@@ -10,7 +10,7 @@ mvn test
 mvn spring-boot:run
 ```
 
-The backend listens on http://localhost:8080. PostgreSQL is the default runtime database. The local development connection uses database `lens` on `127.0.0.1:5432`, with username `postgres`. All Spring configuration is in `backend/src/main/resources/application.properties`.
+The backend listens on http://localhost:8080. PostgreSQL is the default runtime database. Create an empty database named `lens` first using pgAdmin or `CREATE DATABASE lens;` in a PostgreSQL SQL session. The local development connection uses database `lens` on `127.0.0.1:5432`, with username `postgres`. All Spring configuration is in `backend/src/main/resources/application.properties`.
 
 Set the password locally using the `INVESTLENS_DB_PASSWORD` environment variable in IntelliJ, or create an ignored `backend/.env` file containing `INVESTLENS_DB_PASSWORD=your-local-password`. Never commit the .env file or real credentials. Run from the backend folder or repository root. Hibernate automatic schema updates are for development only. The product catalog is seeded on startup; user accounts persist in PostgreSQL. Personal financial profiles are processed on demand and are not stored.
 
@@ -117,9 +117,9 @@ Start the verified PostgreSQL-backed Spring Boot server, then open a second term
 ```powershell
 cd frontend
 npm ci
-npm run dev
+npm run dev -- --port 5174
 ```
-Open http://127.0.0.1:5173. If that port is occupied, run `npm run dev -- --port 5174` and use http://127.0.0.1:5174. Vite proxies all /api requests to the backend on port 8080. Use `npm run build` for the frontend bundle. Both servers bind to loopback. Real credentials are not stored in browser storage; sessions remain in memory.
+Open http://127.0.0.1:5174. If it is occupied, use port 5173 and set INVESTLENS_FRONTEND_URL for the browser tests. Vite proxies all /api requests to the backend on port 8080. Use `npm run build` for the frontend bundle. Both servers bind to loopback. Real credentials are not stored in browser storage; sessions remain in memory.
 
 ### Verified browser demo
 

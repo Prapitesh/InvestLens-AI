@@ -1,4 +1,4 @@
-# InvestLens AI — Final verification report
+# InvestLens — Final verification report
 
 **Verification date:** 17 December 2026 (IST)
 **Target:** Local STEM for Tomorrow hackathon demonstration; not a production financial service.
@@ -74,3 +74,11 @@ Do not publish the local test reports or credentials. Use the tracked collection
 This is a localhost educational prototype. All product returns, volatility and shock assumptions are illustrative, not real-time offers or calibrated forecasts. The historical tool evaluates user-supplied returns and rolling VaR coverage, not a verified allocation-strategy backtest. The evidence assistant retrieves curated summaries, not vector-based RAG. No generative model is used in the current release. Financial estimates exclude real fees, taxes, execution constraints and many market dynamics. The fixed-weight stress model does not enforce minimum trade sizes during reduced-income months. Authentication tokens are in-memory and local HTTP is not suitable for a public deployment. A full security penetration test, accessibility audit, cross-browser suite, production hosting and independent model validation were not completed.
 
 The final Maven tests passed before packaging; the first packaging attempt failed due to the running JAR file lock, and a separate packaging run succeeded after stopping that instance. All final browser checks were executed against the rebuilt application. The final-build Newman rerun subsequently passed all 69 assertions. It used a synthetic QA account; logout and share revocation were verified, but account deletion was not performed. This report is not a guarantee of bug-free operation.
+## Release handoff and reproducibility audit
+
+- All five Playwright browser tests passed again after the final branding cleanup (33.5 seconds); frontend production build passed.
+- Java line coverage from the full live test run: 97.34% (JaCoCo). This is line coverage, not proof of complete behavior coverage.
+- Production npm dependency audit reported zero known vulnerabilities at the time of the check; this does not cover backend dependencies or constitute a penetration test.
+- Extracted a fresh submission archive into an isolated temporary directory. npm ci --offline and npm run build passed. Maven offline tests passed: 97 executed successfully, three opt-in live PostgreSQL tests skipped by design. Those three were verified in the earlier full 100-test live run. The fresh-copy test used locally cached dependencies, not a pristine machine.
+- README setup instructions specify creation of the lens database and consistent default frontend port 5174. Current dashboard screenshot is included. No language model is required; public-facing branding uses InvestLens.
+- No functional regression failure remains. Deployment hardening, independent financial validation and full accessibility/security certification remain outside the hackathon prototype scope.

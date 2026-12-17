@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --strictPort",
     "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1 --strictPort"
+    "preview": "vite preview --host 127.0.0.1 --strictPort",
+    "format": "prettier --write src tests scripts index.html vite.config.js playwright.config.js",
+    "format:check": "prettier --check src tests scripts index.html vite.config.js playwright.config.js",
+    "test": "playwright test"
   },
   "dependencies": {
     "react": "18.3.1",
@@ -14,6 +17,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
+    "prettier": "3.9.10",
     "vite": "6.4.6"
   }
 }

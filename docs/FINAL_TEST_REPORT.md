@@ -82,3 +82,10 @@ The final Maven tests passed before packaging; the first packaging attempt faile
 - Extracted a fresh submission archive into an isolated temporary directory. npm ci --offline and npm run build passed. Maven offline tests passed: 97 executed successfully, three opt-in live PostgreSQL tests skipped by design. Those three were verified in the earlier full 100-test live run. The fresh-copy test used locally cached dependencies, not a pristine machine.
 - README setup instructions specify creation of the lens database and consistent default frontend port 5174. Current dashboard screenshot is included. No language model is required; public-facing branding uses InvestLens.
 - No functional regression failure remains. Deployment hardening, independent financial validation and full accessibility/security certification remain outside the hackathon prototype scope.
+
+## Coding standards follow-up
+
+- Reviewed the repository inventory, controller/service/repository separation, input DTO validation, authentication, core financial calculations and React components. This was a targeted architecture and source review, not an independent exhaustive manual review of every line and method.
+- Maven Checkstyle validation passed with zero reported violations under the repository's configured rules.
+- Added pinned Prettier as a development-only dependency; formatted all frontend source, CSS, HTML, scripts, tests and Vite/Playwright configuration. `npm run format:check` passed for all 17 matched files. The frontend production build and all five live Playwright tests passed again (26.2 seconds).
+- Added reproducible frontend format, format:check and test commands. No intentional business-logic changes were introduced by formatting. Full semantic linting, independent security review and formal financial-model verification are not claimed.

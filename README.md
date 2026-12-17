@@ -146,3 +146,9 @@ Import `backend/postman/InvestLens.postman_collection.json` into Postman and run
 ## Playwright frontend regression
 
 From `frontend`, run `npm ci`, `npx playwright install chromium`, then `npx playwright test`. Start the backend and local frontend first. The default test URL is `http://127.0.0.1:5174`; set `INVESTLENS_FRONTEND_URL` to the active loopback frontend URL if needed. Use `npx playwright test --ui` for the visual runner or `npx playwright show-report` for the HTML report. The suite uses isolated synthetic demo sessions. Each demo owns its own share links; normal account login still rotates its token. The tests cover landing and authentication form switching, all four presets, custom profile, allocation validation, six scenarios, stale inputs, cited evidence, synthetic historical returns, PDF download, share consent and revocation, mobile overflow and sign-out. They do not create a new persistent account or independently verify every financial formula. Reports and traces are local and ignored by Git.
+
+## Coding standards
+
+Java uses constructor injection, typed request/response records, Bean Validation and separated controllers, services and repositories. Run `mvn validate` from backend to enforce the configured Checkstyle rules, including names, braces, imports and one statement per line. This rule set is a baseline rather than full industry-standard certification.
+
+React, JavaScript, CSS, HTML, browser tests and supporting scripts use Prettier. From frontend, run `npm ci`, `npm run format:check` to verify formatting, `npm run format` to normalize it, `npm run build` and `npm test` against the running local application. Prettier is a formatter, not a semantic linter or security scanner.

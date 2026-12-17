@@ -84,7 +84,7 @@ The provider directory contains five official provider links checked on 2026-12-
 
 Run `mvn clean verify` in the backend folder. Checkstyle enforces the rules in checkstyle.xml and JaCoCo generates the coverage report at target/site/jacoco/index.html. The style rules are a project-specific baseline rather than certification of all industry standards.
 
-Local security is intended for the prototype. Do not expose the HTTP server publicly without HTTPS, rate limiting, account recovery, persistent session management, deployment-specific CORS configuration, and a security review. The frontend is not implemented yet.
+Local security is intended for the prototype. Do not expose the HTTP server publicly without HTTPS, rate limiting, account recovery, persistent session management, deployment-specific CORS configuration, and a security review. The React frontend uses a loopback Vite proxy.
 
 ## Advanced risk lab and evidence workflow
 
@@ -110,6 +110,25 @@ Historical risk accepts ordered daily return percentages plus source name, HTTPS
 The evidence endpoint restricts the supported topics to risk, affordability, why this result, SIP versus RD, withdrawal and fees. It returns extractive summaries with citations, and rejects other topics. Source pages were checked on 2026-12-17; dates do not guarantee future freshness. The separate generative endpoint remains advisory and can be inaccurate. Financial calculations are always performed by typed Java services.
 
 Demo account demo_investlens is reserved and seeded with a random BCrypt password, never printed or committed. The local one-click demo flow uses synthetic profile presets and does not store profiles. Sharing saves only summary values and an owner identifier, not raw salary, expenses or credentials, in shared_results. Links are read-only, expire after 24 hours, and can be revoked by their creator. They work on this local deployment only; do not expose the loopback demo API publicly. Financial results may still be sensitive; explicit consent is required.
+
+## React dashboard
+
+Start the verified PostgreSQL-backed Spring Boot server, then open a second terminal:
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+Open http://127.0.0.1:5173. If that port is occupied, run `npm run dev -- --port 5174` and use http://127.0.0.1:5174. Vite proxies all /api requests to the backend on port 8080. Use `npm run build` for the frontend bundle. Both servers bind to loopback. Real credentials are not stored in browser storage; sessions remain in memory.
+
+### Three-minute demo walkthrough
+- 0:00–0:30: click Start demo to load the synthetic first-job profile, crash simulation and benchmark results.
+- 0:30–1:15: review the crash drawdown, P10/P50/P90 outcomes and assumptions. Switch to Job loss, run analysis, and compare emergency cash and portfolio values.
+- 1:15–2:00: compare recommended, equal-weight, current and low-risk contribution strategies and sensitivity rows.
+- 2:00–2:30: review cited evidence, why this result and invalidators; optionally ask local Ollama.
+- 2:30–3:00: export the risk PDF and create a consent-based read-only local link; revoke the link after the demo.
+
+Use the historical risk workspace for imported data. No verified historical dataset or allocation-strategy backtest is bundled. The rolling VaR diagnostic is available for user-supplied daily returns.
 
 ## Collaboration
 Develop on stage. The repository owner reviews changes before merging into protected main.

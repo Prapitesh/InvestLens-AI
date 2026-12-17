@@ -93,7 +93,6 @@ The advanced prototype adds the following endpoints (bearer token required unles
 | Method | Path | Purpose |
 |---|---|---|
 | POST | /api/risk/scenario | Monthly stress timeline and P10/P50/P90 simulated outcomes |
-| POST | /api/risk/resilience | Compound household crisis, reverse stress limits, corrective actions and liquidity heatmap |
 | POST | /api/risk/historical | Empirical daily 95% VaR/CVaR, drawdown, cumulative return and rolling VaR coverage |
 | POST | /api/portfolio/compare | Same-budget benchmark and sensitivity comparison |
 | POST | /api/ai/evidence | Allowlisted educational topics with claim citations, source check date and limitations |
@@ -142,7 +141,7 @@ Develop on stage. The repository owner reviews changes before merging into prote
 AI-assisted coding used in development. Educational references: SEBI Investor (https://investor.sebi.gov.in/) and DICGC (https://www.dicgc.org.in/FAQs). See KnowledgeService for the specific retrieved links. Verify and disclose all tools and contributions in the hackathon submission.
 ## Postman API regression
 
-Import `backend/postman/InvestLens.postman_collection.json` into Postman and run the collection in order against the running local Spring Boot server on port 8080. It exercises all 27 distinct REST endpoints through 42 requests and 77 assertions, including all six risk scenarios, authorization failures, validation, PDF downloads, citations, and deterministic explanations. Historical return inputs are synthetic QA data, not historical evidence. The collection contains no real credentials. It generates a disposable `qa_` account and uses collection variables for transient tokens. A manual run creates a test account; delete only that specific generated account after the run. Demo sessions are independent; use a synthetic profile and revoke links before ending the session. Run with Newman from the repository root using `npx --yes newman@6.2.1 run backend/postman/InvestLens.postman_collection.json --timeout-request 120000`. The local database must be running.
+Import `backend/postman/InvestLens.postman_collection.json` into Postman and run the collection in order against the running local Spring Boot server on port 8080. It exercises all 26 distinct REST endpoints through 39 requests and 69 assertions, including all six risk scenarios, authorization failures, validation, PDF downloads, citations, and deterministic explanations. Historical return inputs are synthetic QA data, not historical evidence. The collection contains no real credentials. It generates a disposable `qa_` account and uses collection variables for transient tokens. A manual run creates a test account; delete only that specific generated account after the run. Demo sessions are independent; use a synthetic profile and revoke links before ending the session. Run with Newman from the repository root using `npx --yes newman@6.2.1 run backend/postman/InvestLens.postman_collection.json --timeout-request 120000`. The local database must be running.
 
 ## Playwright frontend regression
 
@@ -153,7 +152,3 @@ From `frontend`, run `npm ci`, `npx playwright install chromium`, then `npx play
 Java uses constructor injection, typed request/response records, Bean Validation and separated controllers, services and repositories. Run `mvn validate` from backend to enforce the configured Checkstyle rules, including names, braces, imports and one statement per line. This rule set is a baseline rather than full industry-standard certification.
 
 React, JavaScript, CSS, HTML, browser tests and supporting scripts use Prettier. From frontend, run `npm ci`, `npm run format:check` to verify formatting, `npm run format` to normalize it, `npm run build` and `npm test` against the running local application. Prettier is a formatter, not a semantic linter or security scanner.
-
-## Research-based resilience boundary
-
-The sixth workspace combines sustained income loss, a persistent living-cost uplift, a one-time emergency cost and a separate portfolio market shock. It returns the first unfunded month, exact cash shortfall, maximum covered duration and reverse income/market loss boundaries. A 35-cell heatmap and alternative corrective actions make the model reproducible. See [scientific methodology and independent arithmetic example](docs/RESILIENCE_METHODOLOGY.md). The deterministic model is separate from the original Monte Carlo scenarios; existing PDF and share exports cover the original stress scenarios only. The published narrated demo predates this module.

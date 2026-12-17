@@ -14,7 +14,3 @@ Use synthetic data only. Open http://127.0.0.1:5174 with the Spring Boot backend
 Before recording: confirm PostgreSQL connected, verify Start demo, close any sensitive tabs, and use the sample profile. Do not expose passwords or share tokens. Show the real working application and disclose AI-assisted development.
 
 Submission checklist: check the event's actual requirements, review the Git diff, push the reviewed stage branch, ensure the submitted repository link references the intended code and is accessible to judges, include README and this guide, and record/upload the demonstration if required. Do not claim real market forecasting, investment advice, verified historical performance or production-grade security.
-
-## New resilience workspace (current release)
-
-For a current live demonstration, prioritize section 06 after the first-job profile: use the prefilled six-month compound crisis, calculate the boundary, show month 3 as the first unfunded month, INR 125,000 cash shortfall, 58.33% maximum income loss and 30% maximum market loss. Explain the 35-cell liquidity heatmap and that the corrective expense cut is a hypothetical mathematical alternative, not advice to cut necessities. Open the methodology disclosure. The existing published video illustrates the earlier five-section release; the new gallery image shows section 06.

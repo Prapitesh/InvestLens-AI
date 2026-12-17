@@ -1,7 +1,7 @@
 const PREFIX = "investlens.tab.v1.";
 const SESSION = "session";
 const WORKSPACE = "workspace";
-const PANELS = ["historical", "evidence", "resilience"];
+const PANELS = ["historical", "evidence"];
 
 function read(key) {
   try {

@@ -12,7 +12,6 @@ import Risk from "./components/Risk.jsx";
 import Benchmark from "./components/Benchmark.jsx";
 import Evidence from "./components/Evidence.jsx";
 import Historical from "./components/Historical.jsx";
-import Resilience from "./components/Resilience.jsx";
 import Shared from "./components/Shared.jsx";
 
 const initial = {
@@ -455,7 +454,6 @@ function Dashboard() {
             ["benchmark", "03", "Benchmarks"],
             ["evidence", "04", "Evidence assistant"],
             ["historical", "05", "Historical risk"],
-            ["resilience", "06", "Resilience boundary"],
           ].map(([id, n, t]) => (
             <a key={id} href={"#" + id}>
               <span>{n}</span>
@@ -685,11 +683,6 @@ function Dashboard() {
               scope={executed ? JSON.stringify(executed) : "none"}
             />
             <Historical token={session.token} />
-            <Resilience
-              profile={numeric(profile)}
-              startingPortfolio={starting}
-              token={session.token}
-            />
           </>
         )}
         <footer>
